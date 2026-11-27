@@ -33,6 +33,20 @@ const flatCities = (price) =>
 
 // Current promo — $20 off every package, applied at checkout too (not just display)
 export const DISCOUNT = 20;
+
+// HOW THE PROMO MATH WORKS (keep these three together):
+// - The numbers in the `cities` tables below are "final price + $20".
+// - What the customer PAYS is always  stored price − DISCOUNT  (finalPrice).
+//   This is what gets charged and saved with the booking. Do not change it
+//   without meaning to change what customers pay.
+// - The "Save $X" amount grows with the length of the package: $20 for each
+//   2-hour session (`sessions` on the package), so 2h = $20, 4h = $40,
+//   6h = $60, 8h = $80. Only the crossed-out "original" price changes to
+//   match (originalPrice = final price + that saving), never the final price.
+export const discountFor = (pkg) => DISCOUNT * (pkg.sessions || 1);
+export const finalPrice = (storedPrice) => storedPrice - DISCOUNT;
+export const originalPrice = (pkg, storedPrice) =>
+  finalPrice(storedPrice) + discountFor(pkg);
 // Name shown next to the discount across the site. Change it (or set it to
 // "" to go back to a plain "$20 off") when the promo changes. Prices are NOT
 // affected by this label, only the wording.

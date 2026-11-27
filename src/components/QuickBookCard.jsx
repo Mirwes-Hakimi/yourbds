@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaCalendarAlt, FaArrowRight, FaPhoneAlt, FaCheckCircle } from "react-icons/fa";
 import { useAuth } from "./AuthContext";
-import { PACKAGES, DISCOUNT, PROMO_NAME, SERVED_CITIES } from "../data/packages";
+import { PACKAGES, PROMO_NAME, SERVED_CITIES, discountFor, finalPrice, originalPrice } from "../data/packages";
 import { zipToCity } from "../data/locations";
 import { SCHOOL_PHONE, SCHOOL_PHONE_TEL } from "../siteConfig";
 import styles from "../styles/QuickBookCard.module.css";
@@ -87,7 +87,7 @@ export default function QuickBookCard() {
       return;
     }
     navigate("/booking", {
-      state: { selectedPackage: pkg, selectedCity: city, price: basePrice - DISCOUNT },
+      state: { selectedPackage: pkg, selectedCity: city, price: finalPrice(basePrice) },
     });
   };
 
@@ -149,8 +149,8 @@ export default function QuickBookCard() {
           error
         ) : basePrice != null ? (
           <>
-            Your price in {city}: <s className={styles.was}>${basePrice}</s>{" "}
-            <strong className={styles.now}>${basePrice - DISCOUNT}</strong> after ${DISCOUNT} off
+            Your price in {city}: <s className={styles.was}>${originalPrice(pkg, basePrice)}</s>{" "}
+            <strong className={styles.now}>${finalPrice(basePrice)}</strong> after ${discountFor(pkg)} off
           </>
         ) : (
           "Enter your ZIP or pick a city to see your price."
@@ -158,7 +158,7 @@ export default function QuickBookCard() {
       </p>
 
       <button type="submit" className={styles.book}>
-        Check Availability &amp; Save ${DISCOUNT} <FaArrowRight aria-hidden="true" />
+        Check Availability &amp; Save ${discountFor(pkg)} <FaArrowRight aria-hidden="true" />
       </button>
 
       <ul className={styles.perks}>

@@ -20,7 +20,7 @@ import {
   buildWebSiteSchema,
 } from "../lib/structuredData";
 import { faqs } from "../data/faq";
-import { DISCOUNT, PROMO_NAME } from "../data/packages";
+import { DISCOUNT, PROMO_NAME, discountFor, finalPrice, originalPrice } from "../data/packages";
 
 // Links straight to this business's real Google Maps listing, where the
 // reviews below can be independently verified — real quotes, but shown as
@@ -220,10 +220,10 @@ const stats = [
 // ── Featured packages (preview — full list + city pricing on /packages) ──
 
 const featuredPackages = [
-  { title: "Two-Hour Driving Lesson", price: 180, blurb: "A single focused session to build core skills." },
-  { title: "DMV Drive Test", price: 240, blurb: "Your behind-the-wheel road test, done with us." },
-  { title: "Mock Test", price: 210, blurb: "A simulated road test with feedback before the real thing." },
-  { title: "Eight-Hour Driving Lesson", price: 640, blurb: "Our most complete training package." },
+  { title: "Two-Hour Driving Lesson", price: 180, sessions: 1, blurb: "A single focused session to build core skills." },
+  { title: "DMV Drive Test", price: 240, sessions: 1, blurb: "Your behind-the-wheel road test, done with us." },
+  { title: "Mock Test", price: 210, sessions: 1, blurb: "A simulated road test with feedback before the real thing." },
+  { title: "Eight-Hour Driving Lesson", price: 640, sessions: 4, blurb: "Our most complete training package." },
 ];
 
 // ── Testimonials — real reviews from our Google Business listing ──
@@ -434,7 +434,7 @@ export default function LandingPage() {
           <p className={styles.sectionLabel}>Pricing</p>
           <h2 className={styles.sectionTitle}>Popular Packages</h2>
           <p className={styles.promoNote}>
-            {PROMO_NAME}: save ${DISCOUNT} on every package
+            {PROMO_NAME}: save ${DISCOUNT} for every 2 hours
           </p>
         </motion.div>
 
@@ -451,8 +451,8 @@ export default function LandingPage() {
             >
               <h3 className={styles.packageTitle}>{p.title}</h3>
               <p className={styles.packagePrice}>
-                <span className={styles.packagePriceOriginal}>${p.price}</span>
-                ${p.price - DISCOUNT}
+                <span className={styles.packagePriceOriginal}>${originalPrice(p, p.price)}</span>
+                ${finalPrice(p.price)}
               </p>
               <p className={styles.packageBlurb}>{p.blurb}</p>
             </motion.div>

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import styles from "../styles/Packages.module.css";
 import { useNavigate } from "react-router-dom";
 import { zipToCity } from "../data/locations";
-import { PACKAGES, DISCOUNT, PROMO_NAME } from "../data/packages";
+import { PACKAGES, DISCOUNT, PROMO_NAME, discountFor, finalPrice, originalPrice } from "../data/packages";
 import SEOHead from "../components/SEOHead";
 import { buildLocalBusinessSchema, buildBreadcrumbSchema } from "../lib/structuredData";
 
@@ -52,7 +52,7 @@ export default function Packages() {
       return;
     }
     navigate("/booking", {
-      state: { selectedPackage, selectedCity, price: cityPrice - DISCOUNT },
+      state: { selectedPackage, selectedCity, price: finalPrice(cityPrice) },
     });
   };
 
@@ -77,7 +77,7 @@ export default function Packages() {
         <h1 className={styles.heroHeading}>
           Choose the Package <span>Right for You</span>
         </h1>
-        <p className={styles.promoBanner}>🎉 {PROMO_NAME}: ${DISCOUNT} off every package</p>
+        <p className={styles.promoBanner}>🎉 {PROMO_NAME}: ${DISCOUNT} off every 2 hours</p>
         <p className={styles.heroSub}>
           All packages include pick-up &amp; drop-off. Select your city or enter
           your ZIP to see pricing in your area.
@@ -132,7 +132,8 @@ export default function Packages() {
             {packages.map((pkg, index) => {
               const cityPrice = pkg.cities[selectedCity];
               if (cityPrice == null) return null;
-              const discountedPrice = cityPrice - DISCOUNT;
+              const discountedPrice = finalPrice(cityPrice);
+              const savings = discountFor(pkg);
 
               return (
                 <div
@@ -148,12 +149,12 @@ export default function Packages() {
                   <h2 className={styles.title}>{pkg.title}</h2>
 
                   <div className={styles.priceRow}>
-                    <span className={styles.priceOriginal}>${cityPrice}</span>
+                    <span className={styles.priceOriginal}>${originalPrice(pkg, cityPrice)}</span>
                     <span className={styles.priceDollar}>$</span>
                     <span className={styles.priceAmount}>{discountedPrice}</span>
                     <span className={styles.priceSub}>/ package</span>
                   </div>
-                  <span className={styles.saveTag}>Save ${DISCOUNT}</span>
+                  <span className={styles.saveTag}>Save ${savings}</span>
 
                   <div className={styles.divider} />
 

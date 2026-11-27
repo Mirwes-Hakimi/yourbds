@@ -22,7 +22,7 @@ import SEOHead from "../components/SEOHead";
 import ZelleInfo from "../components/ZelleInfo";
 import { DMV_TEST_LOCATION_SUGGESTIONS } from "../data/dmvOffices";
 import { BUSINESS } from "../siteConfig";
-import { DISCOUNT, PROMO_NAME } from "../data/packages";
+import { PROMO_NAME, discountFor } from "../data/packages";
 
 // Marks the dropdown's "Custom time..." option — never saved as a real
 // startTime, just a signal to switch that session into manual-entry mode.
@@ -550,7 +550,7 @@ const endTime = addMinutesToTime(startTime, duration);
       <h2 className={styles.heading}>Book: {selectedPackage.title}</h2>
       <p className={styles.summary}>
         City: <strong>{selectedCity}</strong> &nbsp;·&nbsp; Price:{" "}
-        <strong>${price}</strong> &nbsp;·&nbsp; {PROMO_NAME} ${DISCOUNT} discount applied
+        <strong>${price}</strong> &nbsp;·&nbsp; {PROMO_NAME} ${discountFor(selectedPackage)} discount applied
       </p>
       <p className={styles.payLaterNote}>
         No payment required to book, you'll pay at your first session, or pay online below.
