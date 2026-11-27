@@ -20,6 +20,7 @@ import {
   buildWebSiteSchema,
 } from "../lib/structuredData";
 import { faqs } from "../data/faq";
+import { DISCOUNT, PROMO_NAME } from "../data/packages";
 
 // Links straight to this business's real Google Maps listing, where the
 // reviews below can be independently verified — real quotes, but shown as
@@ -217,8 +218,6 @@ const stats = [
 ];
 
 // ── Featured packages (preview — full list + city pricing on /packages) ──
-// Matches the promo on the Packages page — $20 off every package
-const DISCOUNT = 20;
 
 const featuredPackages = [
   { title: "Two-Hour Driving Lesson", price: 180, blurb: "A single focused session to build core skills." },
@@ -434,6 +433,9 @@ export default function LandingPage() {
         >
           <p className={styles.sectionLabel}>Pricing</p>
           <h2 className={styles.sectionTitle}>Popular Packages</h2>
+          <p className={styles.promoNote}>
+            {PROMO_NAME}: save ${DISCOUNT} on every package
+          </p>
         </motion.div>
 
         <div className={styles.packagesGrid}>

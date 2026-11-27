@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import styles from "../styles/Packages.module.css";
 import { useNavigate } from "react-router-dom";
 import { zipToCity } from "../data/locations";
-import { PACKAGES, DISCOUNT } from "../data/packages";
+import { PACKAGES, DISCOUNT, PROMO_NAME } from "../data/packages";
 import SEOHead from "../components/SEOHead";
 import { buildLocalBusinessSchema, buildBreadcrumbSchema } from "../lib/structuredData";
 
@@ -77,7 +77,7 @@ export default function Packages() {
         <h1 className={styles.heroHeading}>
           Choose the Package <span>Right for You</span>
         </h1>
-        <p className={styles.promoBanner}>🎉 Limited time: $20 off every package</p>
+        <p className={styles.promoBanner}>🎉 {PROMO_NAME}: ${DISCOUNT} off every package</p>
         <p className={styles.heroSub}>
           All packages include pick-up &amp; drop-off. Select your city or enter
           your ZIP to see pricing in your area.

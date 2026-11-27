@@ -32,3 +32,7 @@ functions/.runtimeconfig.json
 
 # Temporary files used to load secrets into Firebase (never commit these)
 *.tmp.txt
+
+# Generated bundle of source files for uploading to a Claude Project
+# (personal interview-prep material, not part of the site)
+interview-prep/

@@ -2,7 +2,7 @@ import { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaCalendarAlt, FaArrowRight, FaPhoneAlt, FaCheckCircle } from "react-icons/fa";
 import { useAuth } from "./AuthContext";
-import { PACKAGES, DISCOUNT, SERVED_CITIES } from "../data/packages";
+import { PACKAGES, DISCOUNT, PROMO_NAME, SERVED_CITIES } from "../data/packages";
 import { zipToCity } from "../data/locations";
 import { SCHOOL_PHONE, SCHOOL_PHONE_TEL } from "../siteConfig";
 import styles from "../styles/QuickBookCard.module.css";
@@ -98,6 +98,7 @@ export default function QuickBookCard() {
           <FaCalendarAlt aria-hidden="true" />
         </span>
         <div>
+          <span className={styles.promoTag}>{PROMO_NAME}</span>
           <h2 className={styles.title}>Quick Book Your Lesson</h2>
           <p className={styles.sub}>See your price, then pick your times.</p>
         </div>

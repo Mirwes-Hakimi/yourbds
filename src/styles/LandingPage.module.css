@@ -1384,3 +1384,16 @@
     display: none;
   }
 }
+
+/* Promo line under "Popular Packages" (e.g. "Black Friday Deal: save $20...") */
+.promoNote {
+  display: inline-block;
+  margin: 0.75rem auto 0;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  color: #ffc785;
+  font-size: 0.9rem;
+  font-weight: 700;
+}

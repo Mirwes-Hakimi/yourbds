@@ -33,6 +33,10 @@ const flatCities = (price) =>
 
 // Current promo — $20 off every package, applied at checkout too (not just display)
 export const DISCOUNT = 20;
+// Name shown next to the discount across the site. Change it (or set it to
+// "" to go back to a plain "$20 off") when the promo changes. Prices are NOT
+// affected by this label, only the wording.
+export const PROMO_NAME = "Black Friday Deal";
 
 export const PACKAGES = [
   {
