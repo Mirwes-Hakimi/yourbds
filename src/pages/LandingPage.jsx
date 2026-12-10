@@ -20,7 +20,7 @@ import {
   buildWebSiteSchema,
 } from "../lib/structuredData";
 import { faqs } from "../data/faq";
-import { DISCOUNT, PROMO_NAME, discountFor, finalPrice, originalPrice } from "../data/packages";
+import { DISCOUNT, PACKAGES, PROMO_NAME, discountFor, finalPrice, originalPrice } from "../data/packages";
 
 // Links straight to this business's real Google Maps listing, where the
 // reviews below can be independently verified — real quotes, but shown as
@@ -39,8 +39,7 @@ const fadeUp = {
 
 // ── "Our Driving School Covers" tiles in the hero. Each links to that
 // city's own page (src/data/cityPages.js — keep these slugs in sync).
-// Sacramento has no dedicated page yet, so it points at the full
-// service-area list. cityPages.js isn't imported here on purpose: it's
+// cityPages.js isn't imported here on purpose: it's
 // ~40 KB of city copy that would otherwise get bundled into the landing
 // page's first load.
 const coverageCities = [
@@ -51,7 +50,7 @@ const coverageCities = [
   { name: "San Ramon",     to: "/locations/san-ramon" },
   { name: "Pleasanton",    to: "/locations/pleasanton" },
   { name: "Dublin",        to: "/locations/dublin" },
-  { name: "Sacramento",    to: "/locations" },
+  { name: "Sacramento",    to: "/locations/sacramento" },
 ];
 
 // Decorative Golden Gate-style bridge silhouette drawn in SVG (not a photo,
@@ -214,14 +213,20 @@ const stats = [
   { value: "500+", label: "Students Trained" },
   { value: `${BUSINESS.serviceAreas.length}+`, label: "Cities Served" },
   { value: "5★",   label: "Average Rating" },
-  { value: "100%", label: "DMV Pass Rate" },
+  { value: BUSINESS.licenseNumber, label: "DMV School License" },
 ];
+
+// Cheapest city price for the road test package, so the homepage can never
+// advertise less than what checkout charges.
+const lowestDmvPrice = Math.min(
+  ...Object.values(PACKAGES.find((p) => p.type === "DMV").cities)
+);
 
 // ── Featured packages (preview — full list + city pricing on /packages) ──
 
 const featuredPackages = [
   { title: "Two-Hour Driving Lesson", price: 180, sessions: 1, blurb: "A single focused session to build core skills." },
-  { title: "DMV Drive Test", price: 240, sessions: 1, blurb: "Your behind-the-wheel road test, done with us." },
+  { title: "DMV Drive Test", price: lowestDmvPrice, from: true, sessions: 1, blurb: "Your behind-the-wheel road test, done with us." },
   { title: "Mock Test", price: 210, sessions: 1, blurb: "A simulated road test with feedback before the real thing." },
   { title: "Eight-Hour Driving Lesson", price: 640, sessions: 4, blurb: "Our most complete training package." },
 ];
@@ -305,14 +310,15 @@ export default function LandingPage() {
             </div>
 
             <h1 className={styles.heroTitle}>
+              <span className={styles.heroKicker}>Driving School in the Bay Area &amp; Sacramento</span>
               Drive with Confidence.<br />
               <span className={styles.heroAccent}>Learn the Right Way.</span>
             </h1>
 
             <p className={styles.heroSubtitle}>
               The Bay Area and Sacramento region's trusted driving school,
-              with certified instructors, flexible scheduling, and
-              pick-up from your door.
+              with certified instructors, dual-control cars, flexible
+              scheduling, and pick-up from your door.
             </p>
 
             <ul className={styles.heroChips}>
@@ -452,7 +458,7 @@ export default function LandingPage() {
               <h3 className={styles.packageTitle}>{p.title}</h3>
               <p className={styles.packagePrice}>
                 <span className={styles.packagePriceOriginal}>${originalPrice(p, p.price)}</span>
-                ${finalPrice(p.price)}
+                {p.from && "From "}${finalPrice(p.price)}
               </p>
               <p className={styles.packageBlurb}>{p.blurb}</p>
             </motion.div>
@@ -671,7 +677,7 @@ export default function LandingPage() {
                   {item.q}
                   <span className={styles.faqCaret}>{isOpen ? "−" : "+"}</span>
                 </button>
-                {isOpen && <p className={styles.faqAnswer}>{item.a}</p>}
+                <p className={styles.faqAnswer} hidden={!isOpen}>{item.a}</p>
               </div>
             );
           })}

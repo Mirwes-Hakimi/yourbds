@@ -9,7 +9,7 @@ export default function TeenCourse() {
     <div className={styles.page}>
       <SEOHead
         title="Teen Driving Lessons | Best Driving School"
-        description="Behind-the-wheel driving lessons for teens ages 15½ and up, with certified instructors, in the Bay Area and Sacramento region."
+        description="Behind-the-wheel driving lessons for teens ages 15½ and up, with certified instructors and dual-control cars, in the Bay Area and Sacramento region."
         path="/services/teen-driving-lessons"
         structuredData={[
           buildLocalBusinessSchema(),
@@ -29,7 +29,7 @@ export default function TeenCourse() {
         </h1>
         <p className={styles.heroSub}>
           Build real confidence on the road with a certified instructor by your
-          side, from parking lots to freeways.
+          side in a dual-control car, from parking lots to freeways.
         </p>
         <Link to="/packages" className={styles.heroBtn}>View Packages & Pricing</Link>
       </section>

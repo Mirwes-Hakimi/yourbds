@@ -9,7 +9,7 @@ export default function AdultCourse() {
     <div className={styles.page}>
       <SEOHead
         title="Adult Driving Lessons | Best Driving School"
-        description="Behind-the-wheel driving lessons for adult beginners and drivers returning to the road, with certified instructors, in the Bay Area and Sacramento region."
+        description="Behind-the-wheel driving lessons for adult beginners and drivers returning to the road, with certified instructors and dual-control cars, in the Bay Area and Sacramento region."
         path="/services/adult-driving-lessons"
         structuredData={[
           buildLocalBusinessSchema(),
@@ -29,7 +29,7 @@ export default function AdultCourse() {
         </h1>
         <p className={styles.heroSub}>
           Whether you're a first-time driver or returning after years off the
-          road, our instructors meet you at your level.
+          road, our instructors meet you at your level, in a dual-control car.
         </p>
         <Link to="/packages" className={styles.heroBtn}>See Packages & Pricing</Link>
       </section>

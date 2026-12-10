@@ -6,10 +6,8 @@
   usage across src/pages/*.jsx — anything marked noindex there, e.g.
   /login, /booking, /admin, is intentionally left out here too).
 
-  Update this file by hand when a new marketing page is added — see
-  DOMAIN-MIGRATION.md for the pre-launch checklist that includes
-  re-verifying this list. Uses the future production domain
-  (www.yourbds.com) per src/siteConfig.js's SITE_URL.
+  Update this file by hand when a new marketing page is added. The build
+  (scripts/prerender.js) creates one HTML page for every URL listed here.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -210,6 +208,46 @@
   </url>
   <url>
     <loc>https://www.yourbds.com/locations/fairfield</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.yourbds.com/locations/daly-city</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.yourbds.com/locations/sacramento</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.yourbds.com/locations/folsom</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.yourbds.com/locations/elk-grove</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.yourbds.com/locations/roseville</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.yourbds.com/locations/rancho-cordova</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.yourbds.com/locations/citrus-heights</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.yourbds.com/locations/rocklin</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

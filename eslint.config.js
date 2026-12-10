@@ -28,6 +28,11 @@ export default defineConfig([
     },
   },
   {
+    // Build scripts run in Node.
+    files: ['scripts/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     // Cloud Functions run in Node, not the browser — separate config so
     // `process`, etc. aren't flagged as undefined globals.
     files: ['functions/**/*.js'],

@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
+import { HeadContext } from "./HeadContext";
 import { SITE_URL, BUSINESS } from "../siteConfig";
 
 // ─────────────────────────────────────────────────────────────
@@ -6,11 +7,9 @@ import { SITE_URL, BUSINESS } from "../siteConfig";
 // title, meta description, canonical URL, Open Graph / Twitter tags,
 // and JSON-LD structured data.
 //
-// Since this is a client-rendered SPA (no server-side rendering), tags
-// are set via JS on mount rather than baked into the HTML per route.
-// Google's crawler executes JS and reads these correctly; this is the
-// standard approach for a Vite/React SPA without a Next.js-style
-// framework.
+// Public pages are also pre-built into HTML (scripts/prerender.js), which reads
+// these same values through HeadContext, so crawlers that don't run JavaScript
+// see the same tags as visitors. Add new public pages to public/sitemap.xml.
 //
 // Usage:
 //   <SEOHead
@@ -22,6 +21,10 @@ import { SITE_URL, BUSINESS } from "../siteConfig";
 //   />
 // ─────────────────────────────────────────────────────────────
 export default function SEOHead({ title, description, path, structuredData, noindex = false }) {
+  // Only set while the build is generating HTML; null in the browser.
+  const collect = useContext(HeadContext);
+  collect?.({ title, description, path, structuredData, noindex });
+
   useEffect(() => {
     const canonicalUrl = `${SITE_URL}${path}`;
 

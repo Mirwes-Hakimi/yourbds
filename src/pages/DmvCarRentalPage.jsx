@@ -9,7 +9,7 @@ export default function DmvCarRentalPage() {
     <div className={styles.page}>
       <SEOHead
         title="DMV Test Car Rental | Best Driving School"
-        description="Use our fully insured, DMV-approved training vehicle for your California DMV behind-the-wheel road test — no need to bring your own car."
+        description="Use our fully insured, DMV-approved, dual-control training vehicle for your California DMV behind-the-wheel road test — no need to bring your own car."
         path="/services/dmv-test-car-rental"
         structuredData={[
           buildLocalBusinessSchema(),
@@ -28,7 +28,7 @@ export default function DmvCarRentalPage() {
           DMV Test <span>Car Rental</span>
         </h1>
         <p className={styles.heroSub}>
-          Don't have a car that meets DMV requirements? Use ours for your road test.
+          Don't have a car that meets DMV requirements? Use our dual-control training car for your road test.
         </p>
         <Link to="/packages" className={styles.heroBtn}>View DMV Package Pricing</Link>
       </section>

@@ -5,8 +5,7 @@
 //
 // Every address/URL below was checked against the office's own page on
 // dmv.ca.gov. Offices open, close and change hours, so re-verify from time
-// to time. Keep this file plain data (no React, no import.meta.env):
-// middleware.js imports it at the edge through cityPages.js.
+// to time. Keep this file plain data (no React, no import.meta.env).
 // ─────────────────────────────────────────────────────────────
 
 // Link to the DMV's own directory, used when a city has no dedicated
@@ -91,6 +90,36 @@ export const OFFICES = {
     name: "Pittsburg DMV field office",
     address: "1399 Buchanan Road, Pittsburg, CA 94565",
     url: "https://www.dmv.ca.gov/portal/field-office/pittsburg/",
+  },
+  sacramento: {
+    name: "Sacramento DMV field office (Broadway)",
+    address: "4700 Broadway, Sacramento, CA 95820",
+    url: "https://www.dmv.ca.gov/portal/field-office/sacramento/",
+  },
+  sacramentoSouth: {
+    name: "Sacramento South DMV field office",
+    address: "7775 La Mancha Way, Sacramento, CA 95823",
+    url: "https://www.dmv.ca.gov/portal/field-office/sacramento-south/",
+  },
+  roseville: {
+    name: "Roseville DMV field office",
+    address: "7200 Galilee Road, Roseville, CA 95678",
+    url: "https://www.dmv.ca.gov/portal/field-office/roseville/",
+  },
+  rocklin: {
+    name: "Rocklin DMV field office",
+    address: "5245 South Grove, Rocklin, CA 95677",
+    url: "https://www.dmv.ca.gov/portal/field-office/rocklin/",
+  },
+  folsom: {
+    name: "Folsom DMV field office",
+    address: "323 E Bidwell A, Folsom, CA 95630",
+    url: "https://www.dmv.ca.gov/portal/field-office/folsom/",
+  },
+  carmichael: {
+    name: "Carmichael DMV field office",
+    address: "5209 North Ave, Carmichael, CA 95608",
+    url: "https://www.dmv.ca.gov/portal/field-office/carmichael/",
   },
 };
 

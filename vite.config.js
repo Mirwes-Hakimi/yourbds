@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   build: {
+    // One stylesheet, so pre-built pages are styled before any script runs.
+    cssCodeSplit: false,
     rollupOptions: {
       output: {
         // PERFORMANCE: put big third-party libraries in their own files.

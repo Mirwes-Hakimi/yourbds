@@ -4,6 +4,7 @@ import SEOHead from "../components/SEOHead";
 import { buildLocalBusinessSchema, buildBreadcrumbSchema } from "../lib/structuredData";
 import { CITY_PAGES, getCityPage, getCityPageByName, DMV_LOCATIONS_URL } from "../data/cityPages";
 import NotFound from "./NotFound";
+import { PACKAGES, finalPrice } from "../data/packages";
 
 // City landing page — shown at /locations/:citySlug (e.g. /locations/concord).
 //
@@ -44,7 +45,7 @@ export default function CityPage() {
         description={city.description}
         path={path}
         structuredData={[
-          buildLocalBusinessSchema(),
+          buildLocalBusinessSchema(city.name),
           faqSchema,
           buildBreadcrumbSchema([
             { name: "Home", path: "/" },
@@ -101,6 +102,9 @@ export default function CityPage() {
 
         {/* ── Services ── */}
         <h2 className={styles.sectionHeading}>Lessons Available in {city.name}</h2>
+        <p className={styles.cardText} style={{ marginBottom: "1rem" }}>
+          Lessons are taught in dual-control training cars, so your instructor can brake if needed.
+        </p>
         <div className={styles.grid}>
           <Link to="/services/teen-driving-lessons" className={styles.card}>
             <p className={styles.cardTitle}>Teen Driving Lessons</p>
@@ -114,6 +118,17 @@ export default function CityPage() {
             <p className={styles.cardTitle}>DMV Road Test Prep</p>
             <p className={styles.cardText}>A warm-up drive and a certified vehicle for test day.</p>
           </Link>
+        </div>
+
+        {/* ── Prices ── same numbers checkout charges ── */}
+        <h2 className={styles.sectionHeading}>Driving Lesson Prices in {city.name}</h2>
+        <div className={styles.grid}>
+          {PACKAGES.filter((pkg) => pkg.cities[city.name] != null).map((pkg) => (
+            <div key={pkg.title} className={styles.card}>
+              <p className={styles.cardTitle}>{pkg.title}</p>
+              <p className={styles.cardText}>${finalPrice(pkg.cities[city.name])}</p>
+            </div>
+          ))}
         </div>
 
         {/* ── City-specific FAQs ── */}

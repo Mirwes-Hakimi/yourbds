@@ -1,3 +1,24 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "next-gen-drivers.vercel.app" }],
+      "destination": "https://www.yourbds.com/$1",
+      "permanent": true
+    },
+    { "source": "/teen-course", "destination": "/services/teen-driving-lessons", "permanent": true },
+    { "source": "/adult-course", "destination": "/services/adult-driving-lessons", "permanent": true },
+    { "source": "/dmv", "destination": "/services/dmv-test-preparation", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/login", "destination": "/app" },
+    { "source": "/signup", "destination": "/app" },
+    { "source": "/booking", "destination": "/app" },
+    { "source": "/booking-success", "destination": "/app" },
+    { "source": "/dashboard", "destination": "/app" },
+    { "source": "/admin", "destination": "/app" },
+    { "source": "/go/:slug", "destination": "/app" }
+  ]
 }

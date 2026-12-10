@@ -1,8 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // cityPages.js — content for the /locations/<city> pages, rendered by
-// src/pages/CityPage.jsx. Also imported by middleware.js (for crawler
-// meta tags) and used to link cities from the /locations hub, so this
-// is the one place a city page's facts live.
+// src/pages/CityPage.jsx and used to link cities from the /locations hub,
+// so this is the one place a city page's facts live.
 //
 // RULES FOR EDITING THIS FILE:
 // - Every fact here must be real. The DMV office addresses below were
@@ -18,8 +17,8 @@
 // - DMV addresses/URLs below were checked against dmv.ca.gov's own
 //   field-office pages. Cities WITHOUT a field office say so plainly and
 //   point to the nearest one instead of inventing an office.
-// - Keep this file plain data (no React, no import.meta.env) because
-//   middleware.js imports it at the edge.
+// - New city? Also add its URL to public/sitemap.xml: the build creates the
+//   HTML page from that list.
 // ─────────────────────────────────────────────────────────────
 
 import { OFFICES, DMV_LOCATIONS_URL } from "./dmvOffices.js";
@@ -960,6 +959,240 @@ export const CITY_PAGES = [
       {
         q: "Does my package include freeway practice?",
         a: "The 6-hour package includes a 15-minute freeway practice, and the 8-hour package includes extended freeway and highway practice.",
+      },
+    ],
+  },
+
+  // ═════════════ Peninsula & Sacramento region ═════════════
+
+  // ── Daly City ──
+  {
+    slug: "daly-city",
+    name: "Daly City",
+    title: "Driving Lessons in Daly City, CA | Best Driving School",
+    description:
+      "Driving lessons and DMV road test preparation in Daly City, CA, with pick-up and drop-off included and pricing by ZIP code.",
+    summary: "Driving lessons for Daly City drivers, with pick-up and drop-off included.",
+    paragraphs: [
+      "Daly City sits just south of San Francisco, where fog and hills are a normal part of driving. Practicing with an instructor beside you is a good way to get used to low visibility and hill starts before you face them alone.",
+      "Your instructor picks you up at your Daly City address, and you choose the session times when you book.",
+    ],
+    dmv: {
+      body: "Daly City has its own California DMV field office on Sullivan Avenue. Confirm hours and road test availability on the DMV website when you book.",
+      offices: [OFFICES.dalyCity],
+    },
+    nearby: ["San Francisco"],
+    faqs: [
+      {
+        q: "Where is the Daly City DMV?",
+        a: "The Daly City field office is at 1500 Sullivan Avenue, Daly City, CA 94015. Check the DMV website for current hours.",
+      },
+      {
+        q: "Can I use your car for my road test?",
+        a: "Yes. Our DMV package includes a 50-minute warm-up practice and the use of our DMV-approved vehicle for the test.",
+      },
+    ],
+  },
+
+  // ── Sacramento ──
+  {
+    slug: "sacramento",
+    name: "Sacramento",
+    title: "Driving Lessons in Sacramento, CA | Best Driving School",
+    description:
+      "Behind-the-wheel driving lessons and DMV road test preparation in Sacramento, CA, with pick-up and drop-off included.",
+    summary: "Driving lessons for Sacramento drivers, with pick-up and drop-off included.",
+    paragraphs: [
+      "Sacramento driving mixes a downtown grid full of one-way streets with several freeways, including I-5, US-50 and Business 80. A lesson plan can cover both so neither one surprises you.",
+      "Your instructor picks you up at your Sacramento address, so teens and adults can practice without arranging a ride. You choose the session times when you book.",
+    ],
+    dmv: {
+      body: "Sacramento has more than one California DMV field office, including Broadway and Sacramento South. Check the DMV website for road test availability at each before you book.",
+      offices: [OFFICES.sacramento, OFFICES.sacramentoSouth],
+    },
+    nearby: ["Elk Grove", "Rancho Cordova", "Citrus Heights"],
+    faqs: [
+      {
+        q: "Where can I take my road test in Sacramento?",
+        a: "Field offices include 4700 Broadway and 7775 La Mancha Way. Availability differs, so confirm with the DMV when you book.",
+      },
+      {
+        q: "Does a package include freeway practice?",
+        a: "The 6-hour package includes a 15-minute freeway practice, and the 8-hour package includes extended freeway and highway practice.",
+      },
+    ],
+  },
+
+  // ── Folsom ──
+  {
+    slug: "folsom",
+    name: "Folsom",
+    title: "Driving Lessons in Folsom, CA | Best Driving School",
+    description:
+      "Driving lessons and DMV road test preparation in Folsom, CA, which has its own DMV field office. Pick-up and drop-off included.",
+    summary: "Driving lessons for Folsom drivers, with pick-up and drop-off included.",
+    paragraphs: [
+      "Folsom is east of Sacramento along US-50, so newer drivers here often want practice with both quiet neighborhood streets and faster roads.",
+      "Your instructor picks you up at your Folsom address. If you're preparing for your road test, our DMV package starts with a warm-up drive.",
+    ],
+    dmv: {
+      body: "Folsom has its own California DMV field office on East Bidwell. Confirm hours and road test availability on the DMV website.",
+      offices: [OFFICES.folsom],
+    },
+    nearby: ["Rancho Cordova", "Roseville", "Sacramento"],
+    faqs: [
+      {
+        q: "Where is the Folsom DMV?",
+        a: "The Folsom field office is at 323 E Bidwell A, Folsom, CA 95630. Check the DMV website for current hours.",
+      },
+      {
+        q: "Do you offer teen lessons in Folsom?",
+        a: "Yes, for teens ages 15½ and up. The 6-hour package includes the certificate California requires for teens.",
+      },
+    ],
+  },
+
+  // ── Elk Grove ──
+  {
+    slug: "elk-grove",
+    name: "Elk Grove",
+    title: "Driving Lessons in Elk Grove, CA | Best Driving School",
+    description:
+      "Driving lessons and DMV road test preparation in Elk Grove, CA, with pick-up and drop-off included and pricing by ZIP code.",
+    summary: "Driving lessons for Elk Grove drivers, with pick-up and drop-off included.",
+    paragraphs: [
+      "Elk Grove is a large suburb south of Sacramento, with wide multi-lane roads, many school zones and access to Highway 99 and I-5. Lane changes and speed control are worth practicing here.",
+      "Your instructor picks you up at your Elk Grove home or school, which saves parents the drive to a lesson.",
+    ],
+    dmv: {
+      body: "We're not aware of a DMV field office in Elk Grove. Nearby options are in south Sacramento. Confirm hours and testing availability on the DMV website.",
+      offices: [OFFICES.sacramentoSouth, OFFICES.sacramento],
+    },
+    nearby: ["Sacramento", "Rancho Cordova"],
+    faqs: [
+      {
+        q: "Where do Elk Grove drivers take the road test?",
+        a: "Nearby field offices include Sacramento South (7775 La Mancha Way) and Sacramento Broadway (4700 Broadway).",
+      },
+      {
+        q: "Do I need my own car?",
+        a: "No. Lessons use our training vehicle, and the DMV package includes a DMV-approved vehicle for the test.",
+      },
+    ],
+  },
+
+  // ── Roseville ──
+  {
+    slug: "roseville",
+    name: "Roseville",
+    title: "Driving Lessons in Roseville, CA | Best Driving School",
+    description:
+      "Driving lessons and DMV road test preparation in Roseville, CA, which has its own DMV field office. Pick-up and drop-off included.",
+    summary: "Driving lessons for Roseville drivers, with pick-up and drop-off included.",
+    paragraphs: [
+      "Roseville sits northeast of Sacramento along I-80 and Highway 65, with busy shopping corridors that make good practice for merging, turn lanes and watching for pedestrians.",
+      "Your instructor picks you up at your Roseville address, and you choose the session times when you book.",
+    ],
+    dmv: {
+      body: "Roseville has its own California DMV field office on Galilee Road. Confirm hours and road test availability on the DMV website.",
+      offices: [OFFICES.roseville],
+    },
+    nearby: ["Rocklin", "Citrus Heights", "Folsom"],
+    faqs: [
+      {
+        q: "Where is the Roseville DMV?",
+        a: "The Roseville field office is at 7200 Galilee Road, Roseville, CA 95678.",
+      },
+      {
+        q: "Can I take a mock test first?",
+        a: "Yes. The mock test is a 2-hour session that simulates road test conditions and ends with detailed feedback.",
+      },
+    ],
+  },
+
+  // ── Rancho Cordova ──
+  {
+    slug: "rancho-cordova",
+    name: "Rancho Cordova",
+    title: "Driving Lessons in Rancho Cordova, CA | Best Driving School",
+    description:
+      "Driving lessons and DMV road test preparation in Rancho Cordova, CA, with pick-up and drop-off included and pricing by ZIP code.",
+    summary: "Driving lessons for Rancho Cordova drivers, with pick-up and drop-off included.",
+    paragraphs: [
+      "Rancho Cordova lies along US-50 between Sacramento and Folsom, so freeway on-ramps are part of everyday driving and worth practicing with an instructor.",
+      "Your instructor picks you up at your Rancho Cordova address, and lessons start at your level, whether that's a first drive or a refresher.",
+    ],
+    dmv: {
+      body: "We're not aware of a DMV field office in Rancho Cordova. Nearby options include Folsom, Carmichael and Sacramento. Confirm testing availability on the DMV website.",
+      offices: [OFFICES.folsom, OFFICES.carmichael, OFFICES.sacramento],
+    },
+    nearby: ["Sacramento", "Folsom", "Citrus Heights"],
+    faqs: [
+      {
+        q: "Where do Rancho Cordova drivers take the road test?",
+        a: "Nearby field offices include Folsom (323 E Bidwell A), Carmichael (5209 North Ave) and Sacramento (4700 Broadway).",
+      },
+      {
+        q: "Do you offer adult lessons?",
+        a: "Yes, for first-time drivers, returning drivers and people new to California.",
+      },
+    ],
+  },
+
+  // ── Citrus Heights ──
+  {
+    slug: "citrus-heights",
+    name: "Citrus Heights",
+    title: "Driving Lessons in Citrus Heights, CA | Best Driving School",
+    description:
+      "Driving lessons and DMV road test preparation in Citrus Heights, CA, with pick-up and drop-off included and pricing by ZIP code.",
+    summary: "Driving lessons for Citrus Heights drivers, with pick-up and drop-off included.",
+    paragraphs: [
+      "Citrus Heights is a suburb northeast of Sacramento where multi-lane streets such as Greenback Lane and Auburn Boulevard make lane changes and left turns an everyday skill.",
+      "Your instructor picks you up at your Citrus Heights address, and you choose the session times when you book.",
+    ],
+    dmv: {
+      body: "We're not aware of a DMV field office in Citrus Heights. Nearby options are in Carmichael and Roseville. Confirm testing availability on the DMV website.",
+      offices: [OFFICES.carmichael, OFFICES.roseville],
+    },
+    nearby: ["Roseville", "Rancho Cordova", "Sacramento"],
+    faqs: [
+      {
+        q: "Where do Citrus Heights drivers take the road test?",
+        a: "Nearby field offices are Carmichael (5209 North Ave) and Roseville (7200 Galilee Road).",
+      },
+      {
+        q: "How do I see pricing for Citrus Heights?",
+        a: "The prices for Citrus Heights are listed on this page, and you can book from the Packages page.",
+      },
+    ],
+  },
+
+  // ── Rocklin ──
+  {
+    slug: "rocklin",
+    name: "Rocklin",
+    title: "Driving Lessons in Rocklin, CA | Best Driving School",
+    description:
+      "Driving lessons and DMV road test preparation in Rocklin, CA, which has its own DMV field office. Pick-up and drop-off included.",
+    summary: "Driving lessons for Rocklin drivers, with pick-up and drop-off included.",
+    paragraphs: [
+      "Rocklin sits along I-80 next to Roseville, with hilly neighborhoods and busy connector roads that give new drivers a useful range of practice.",
+      "Your instructor picks you up at your Rocklin address. If you already have a permit, a mock test can show what to work on before the real one.",
+    ],
+    dmv: {
+      body: "Rocklin has its own California DMV field office on South Grove. Confirm hours and road test availability on the DMV website.",
+      offices: [OFFICES.rocklin],
+    },
+    nearby: ["Roseville", "Citrus Heights"],
+    faqs: [
+      {
+        q: "Where is the Rocklin DMV?",
+        a: "The Rocklin field office is at 5245 South Grove, Rocklin, CA 95677.",
+      },
+      {
+        q: "Can I use your car for the Rocklin road test?",
+        a: "Yes. Our DMV package includes the use of our DMV-approved vehicle for the test.",
       },
     ],
   },

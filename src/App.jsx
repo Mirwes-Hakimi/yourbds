@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, matchPath } from "react-router-dom";
 import { captureAttributionFromUrl } from "./lib/attribution";
 
 // ── Pages ──
@@ -10,32 +10,77 @@ import { captureAttributionFromUrl } from "./lib/attribution";
 // so it should show instantly with no extra loading step.
 import LandingPage    from "./pages/LandingPage";
 
-const Login             = lazy(() => import("./pages/Login"));
-const Signup            = lazy(() => import("./pages/Signup"));
-const Packages          = lazy(() => import("./pages/Packages"));
-const BookingPage       = lazy(() => import("./pages/BookingPage"));
-const BookingSuccess    = lazy(() => import("./pages/BookingSuccess")); // /booking-success — after Stripe "Pay Now" checkout
-const Home              = lazy(() => import("./pages/Home"));           // user dashboard
-const AdminPage         = lazy(() => import("./pages/AdminPage"));      // admin dashboard
+// React.lazy, plus a preload() that lets a page render immediately (no blank
+// loading state). Used for the pages that are pre-built into HTML: the build
+// preloads all of them, and the browser preloads the one being opened, so the
+// pre-built content isn't replaced by an empty screen while code downloads.
+function lazyPage(load) {
+  const Lazy = lazy(load);
+  let Loaded = null;
+  function Page(props) {
+    return Loaded ? <Loaded {...props} /> : <Lazy {...props} />;
+  }
+  Page.preload = () => load().then((m) => { Loaded = m.default; });
+  return Page;
+}
+
+const Login             = lazyPage(() => import("./pages/Login"));
+const Signup            = lazyPage(() => import("./pages/Signup"));
+const Packages          = lazyPage(() => import("./pages/Packages"));
+const BookingPage       = lazyPage(() => import("./pages/BookingPage"));
+const BookingSuccess    = lazyPage(() => import("./pages/BookingSuccess")); // /booking-success — after Stripe "Pay Now" checkout
+const Home              = lazyPage(() => import("./pages/Home"));           // user dashboard
+const AdminPage         = lazyPage(() => import("./pages/AdminPage"));      // admin dashboard
 
 // ── Info / content pages (navbar links) ──
-const ServicesPage      = lazy(() => import("./pages/ServicesPage"));      // /services (hub)
-const TeenCourse        = lazy(() => import("./pages/TeenCourse"));        // /services/teen-driving-lessons
-const AdultCourse       = lazy(() => import("./pages/AdultCourse"));       // /services/adult-driving-lessons
-const DmvInfo           = lazy(() => import("./pages/DmvInfo"));           // /services/dmv-test-preparation
-const DmvCarRentalPage  = lazy(() => import("./pages/DmvCarRentalPage"));  // /services/dmv-test-car-rental
-const LocationsPage     = lazy(() => import("./pages/LocationsPage"));     // /locations
-const CityPage          = lazy(() => import("./pages/CityPage"));          // /locations/:citySlug
-const AboutPage         = lazy(() => import("./pages/AboutPage"));         // /about
-const FaqPage           = lazy(() => import("./pages/FaqPage"));           // /faq
-const PermitPractice    = lazy(() => import("./pages/PermitPractice"));    // /practice
-const NewDrivers        = lazy(() => import("./pages/NewDrivers"));        // /new-drivers
-const DriverEd          = lazy(() => import("./pages/DriverEd"));          // /education
-const ContactPage       = lazy(() => import("./pages/ContactPage"));       // /contact
-const PrivacyPolicy     = lazy(() => import("./pages/PrivacyPolicy"));     // /privacy-policy
-const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions")); // /terms-and-conditions
-const GoRedirect        = lazy(() => import("./pages/GoRedirect"));        // /go/:slug — tracked partner-site redirects
-const NotFound          = lazy(() => import("./pages/NotFound"));          // 404
+const ServicesPage      = lazyPage(() => import("./pages/ServicesPage"));      // /services (hub)
+const TeenCourse        = lazyPage(() => import("./pages/TeenCourse"));        // /services/teen-driving-lessons
+const AdultCourse       = lazyPage(() => import("./pages/AdultCourse"));       // /services/adult-driving-lessons
+const DmvInfo           = lazyPage(() => import("./pages/DmvInfo"));           // /services/dmv-test-preparation
+const DmvCarRentalPage  = lazyPage(() => import("./pages/DmvCarRentalPage"));  // /services/dmv-test-car-rental
+const LocationsPage     = lazyPage(() => import("./pages/LocationsPage"));     // /locations
+const CityPage          = lazyPage(() => import("./pages/CityPage"));          // /locations/:citySlug
+const AboutPage         = lazyPage(() => import("./pages/AboutPage"));         // /about
+const FaqPage           = lazyPage(() => import("./pages/FaqPage"));           // /faq
+const PermitPractice    = lazyPage(() => import("./pages/PermitPractice"));    // /practice
+const NewDrivers        = lazyPage(() => import("./pages/NewDrivers"));        // /new-drivers
+const DriverEd          = lazyPage(() => import("./pages/DriverEd"));          // /education
+const ContactPage       = lazyPage(() => import("./pages/ContactPage"));       // /contact
+const PrivacyPolicy     = lazyPage(() => import("./pages/PrivacyPolicy"));     // /privacy-policy
+const TermsAndConditions = lazyPage(() => import("./pages/TermsAndConditions")); // /terms-and-conditions
+const GoRedirect        = lazyPage(() => import("./pages/GoRedirect"));        // /go/:slug — tracked partner-site redirects
+const NotFound          = lazyPage(() => import("./pages/NotFound"));          // 404
+
+// Public pages that are pre-built into HTML. Keep in step with the routes below.
+const PRERENDERED = {
+  "/packages": Packages,
+  "/services": ServicesPage,
+  "/services/teen-driving-lessons": TeenCourse,
+  "/services/adult-driving-lessons": AdultCourse,
+  "/services/dmv-test-preparation": DmvInfo,
+  "/services/dmv-test-car-rental": DmvCarRentalPage,
+  "/locations": LocationsPage,
+  "/locations/:citySlug": CityPage,
+  "/about": AboutPage,
+  "/faq": FaqPage,
+  "/practice": PermitPractice,
+  "/new-drivers": NewDrivers,
+  "/education": DriverEd,
+  "/contact": ContactPage,
+  "/privacy-policy": PrivacyPolicy,
+  "/terms-and-conditions": TermsAndConditions,
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function preloadRoute(pathname) {
+  const key = Object.keys(PRERENDERED).find((path) => matchPath(path, pathname));
+  return key ? PRERENDERED[key].preload() : Promise.resolve();
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function preloadAllRoutes() {
+  return Promise.all([...Object.values(PRERENDERED), NotFound].map((page) => page.preload()));
+}
 
 // ── Route guards ──
 import PrivateRoute   from "./components/PrivateRoute"; // requires login
@@ -79,7 +124,7 @@ function App() {
   }, []);
 
   return (
-    <Router>
+    <>
       {/* Resets scroll position to the top on every route change */}
       <ScrollToTop />
 
@@ -139,7 +184,7 @@ function App() {
 
       {/* Footer is always visible on every page, same as Navbar */}
       <Footer />
-    </Router>
+    </>
   );
 }
 

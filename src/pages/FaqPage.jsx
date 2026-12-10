@@ -70,7 +70,7 @@ export default function FaqPage() {
                   {item.q}
                   <span className={styles.faqCaret}>{isOpen ? "−" : "+"}</span>
                 </button>
-                {isOpen && <p className={styles.faqAnswer}>{item.a}</p>}
+                <p className={styles.faqAnswer} hidden={!isOpen}>{item.a}</p>
               </div>
             );
           })}

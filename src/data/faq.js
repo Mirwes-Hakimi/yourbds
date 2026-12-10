@@ -25,6 +25,10 @@ export const faqs = [
     a: "Yes. Our DMV package includes a 50-minute warm-up practice drive to the DMV followed by the road test itself, with your instructor on-site throughout.",
   },
   {
+    q: "Do your cars have dual controls?",
+    a: "Yes. Our training cars have dual controls, so your instructor can step in and brake from the passenger seat if needed.",
+  },
+  {
     q: "Can I use your car for my DMV test?",
     a: "Yes. Every session and DMV road test uses our fully insured, DMV-approved training vehicle — you don't need to bring your own car.",
   },

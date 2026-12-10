@@ -67,21 +67,17 @@
     <meta property="og:image" content="https://www.yourbds.com/bestDrivingSchoo.png" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Structured data (LocalBusiness/Organization/BreadcrumbList) is now
-         generated per-page at runtime by src/components/SEOHead.jsx,
-         sourced from the single business-info config in src/siteConfig.js —
-         see src/lib/structuredData.js. Removed the old static block here
-         to avoid two conflicting copies of the same schema. -->
+    <!-- Per-page tags and structured data come from <SEOHead> in each page;
+         the build writes them into each page's HTML (scripts/prerender.js). -->
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WF87P3NT"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-    <!-- Plain-text fallback for crawlers that don't run JavaScript (e.g. Google
-         Ads phone/address checks). React replaces everything inside #root the
-         moment the app mounts, so real visitors never see this twice.
-         Keep in sync with src/siteConfig.js. -->
-    <div id="root">
+    <!-- At build time everything between the markers is replaced with the real
+         page (scripts/prerender.js). The text below remains only on the account
+         and booking pages. Keep in sync with src/siteConfig.js. -->
+    <div id="root"><!--app-start-->
       <h1>Best Driving School LLC</h1>
       <p>Behind-the-wheel driving lessons and DMV road test packages across the Bay Area and Sacramento.</p>
       <p>Phone: <a href="tel:+15103620808">(510) 362-0808</a></p>
@@ -89,7 +85,7 @@
       <p>966 W Winton Ave Ste B, Hayward, CA 94545</p>
       <p>Hours: Daily, 8:00 AM – 7:00 PM</p>
       <p>License No. E1033</p>
-    </div>
+    <!--app-end--></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
