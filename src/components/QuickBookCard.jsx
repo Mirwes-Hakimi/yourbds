@@ -19,8 +19,8 @@ import styles from "../styles/QuickBookCard.module.css";
 // isn't listed here still shows up (under its full title) at the end.
 const LABELS = {
   "Behind The Wheel Training Package: 2 Hours": "Driving lessons · 2 hours",
-  "Behind The Wheel Training Package: 4 Hours": "Driving lessons · 4 hours ★ popular",
-  "Behind The Wheel Training Package: 6 Hours": "Driving lessons · 6 hours",
+  "Behind The Wheel Training Package: 4 Hours": "Driving lessons · 4 hours",
+  "Behind The Wheel Training Package: 6 Hours": "Driving lessons · 6 hours ★ popular",
   "Behind The Wheel Training Package: 8 Hours": "Driving lessons · 8 hours",
   "DMV Behind-The-Wheel Road Test (2 Hours)": "DMV road test + car rental",
   "Mock Test (2 Hours)": "Mock road test · 2 hours",
@@ -35,7 +35,7 @@ const rank = (title) => {
 const OPTIONS = PACKAGES.map((pkg) => ({ pkg, label: LABELS[pkg.title] || pkg.title })).sort(
   (a, b) => rank(a.pkg.title) - rank(b.pkg.title)
 );
-const DEFAULT_TITLE = "Behind The Wheel Training Package: 6 Hours";
+const DEFAULT_TITLE = (PACKAGES.find((p) => p.popular) || PACKAGES[0]).title;
 const CITY_OPTIONS = [...SERVED_CITIES].sort((a, b) => a.localeCompare(b));
 
 export default function QuickBookCard() {

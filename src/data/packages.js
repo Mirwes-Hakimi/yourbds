@@ -110,7 +110,7 @@ export const PACKAGES = [
     title: "Behind The Wheel Training Package: 4 Hours",
     type: "TRAINING",
     sessions: 2,
-    popular: true,
+    popular: false,
     cities: {
       "San Francisco": 390,
       "Daly City": 380,
@@ -165,7 +165,7 @@ export const PACKAGES = [
     title: "Behind The Wheel Training Package: 6 Hours",
     type: "TRAINING",
     sessions: 3,
-    popular: false,
+    popular: true,
     cities: {
       "San Francisco": 590,
       "Daly City": 550,
