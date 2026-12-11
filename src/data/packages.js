@@ -50,7 +50,7 @@ export const originalPrice = (pkg, storedPrice) =>
 // Name shown next to the discount across the site. Change it (or set it to
 // "" to go back to a plain "$20 off") when the promo changes. Prices are NOT
 // affected by this label, only the wording.
-export const PROMO_NAME = "Black Friday Deal";
+export const PROMO_NAME = "Winter Deals";
 
 export const PACKAGES = [
   {

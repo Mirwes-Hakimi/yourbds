@@ -6,7 +6,7 @@
 export const faqs = [
   {
     q: "How much are driving lessons?",
-    a: "Pricing depends on the package (2, 4, 6, or 8 hours) and your city, since travel distance affects the price slightly. Enter your ZIP code on the Packages page to see exact pricing for your area — a Black Friday discount of $20 for every 2 hours is applied automatically.",
+    a: "Pricing depends on the package (2, 4, 6, or 8 hours) and your city, since travel distance affects the price slightly. Enter your ZIP code on the Packages page to see exact pricing for your area — a Winter Deals discount of $20 for every 2 hours is applied automatically.",
   },
   {
     q: "How long is a driving lesson?",

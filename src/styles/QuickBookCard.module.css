@@ -288,7 +288,7 @@ select.control {
   }
 }
 
-/* Promo name above the card title (e.g. "Black Friday Deal") */
+/* Promo name above the card title (e.g. "Winter Deals") */
 .promoTag {
   display: inline-block;
   margin: 0 0 0.3rem;
