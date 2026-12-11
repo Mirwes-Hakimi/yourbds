@@ -77,7 +77,7 @@ export default function Packages() {
         <h1 className={styles.heroHeading}>
           Choose the Package <span>Right for You</span>
         </h1>
-        <p className={styles.promoBanner}>🎉 {PROMO_NAME}: ${DISCOUNT} off every 2 hours</p>
+        <p className={styles.promoBanner}>🎉 {PROMO_NAME}: ${DISCOUNT * 3} off 6 hours</p>
         <p className={styles.heroSub}>
           All packages include pick-up &amp; drop-off. Select your city or enter
           your ZIP to see pricing in your area.
