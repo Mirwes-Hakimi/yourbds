@@ -35,7 +35,7 @@ const rank = (title) => {
 const OPTIONS = PACKAGES.map((pkg) => ({ pkg, label: LABELS[pkg.title] || pkg.title })).sort(
   (a, b) => rank(a.pkg.title) - rank(b.pkg.title)
 );
-const DEFAULT_TITLE = (PACKAGES.find((p) => p.popular) || PACKAGES[0]).title;
+const DEFAULT_TITLE = "Behind The Wheel Training Package: 6 Hours";
 const CITY_OPTIONS = [...SERVED_CITIES].sort((a, b) => a.localeCompare(b));
 
 export default function QuickBookCard() {
