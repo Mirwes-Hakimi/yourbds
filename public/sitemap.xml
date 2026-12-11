@@ -267,6 +267,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://www.yourbds.com/articles</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://www.yourbds.com/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

@@ -58,6 +58,7 @@ export default function Footer() {
           <Link to="/packages" className={styles.link}>Packages</Link>
           <Link to="/about" className={styles.link}>About</Link>
           <Link to="/faq" className={styles.link}>FAQ</Link>
+          <Link to="/articles" className={styles.link}>Articles</Link>
           <Link to="/contact" className={styles.link}>Contact</Link>
         </div>
 

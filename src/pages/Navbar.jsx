@@ -31,6 +31,7 @@ const SERVICES_LINKS = [
   { label: "Permit Practice Tips",   to: "/practice"     },
   { label: "New Driver's Guide",     to: "/new-drivers"  },
   { label: "Driver Ed Tips",         to: "/education"    },
+  { label: "Articles",               to: "/articles"     },
 ];
 
 export default function Navbar() {

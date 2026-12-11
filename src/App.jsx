@@ -40,6 +40,8 @@ const DmvInfo           = lazyPage(() => import("./pages/DmvInfo"));           /
 const DmvCarRentalPage  = lazyPage(() => import("./pages/DmvCarRentalPage"));  // /services/dmv-test-car-rental
 const LocationsPage     = lazyPage(() => import("./pages/LocationsPage"));     // /locations
 const CityPage          = lazyPage(() => import("./pages/CityPage"));          // /locations/:citySlug
+const ArticlesPage      = lazyPage(() => import("./pages/ArticlesPage"));      // /articles
+const ArticlePage       = lazyPage(() => import("./pages/ArticlePage"));       // /articles/:slug
 const AboutPage         = lazyPage(() => import("./pages/AboutPage"));         // /about
 const FaqPage           = lazyPage(() => import("./pages/FaqPage"));           // /faq
 const PermitPractice    = lazyPage(() => import("./pages/PermitPractice"));    // /practice
@@ -62,6 +64,8 @@ const PRERENDERED = {
   "/locations": LocationsPage,
   "/locations/:citySlug": CityPage,
   "/about": AboutPage,
+  "/articles": ArticlesPage,
+  "/articles/:slug": ArticlePage,
   "/faq": FaqPage,
   "/practice": PermitPractice,
   "/new-drivers": NewDrivers,
@@ -156,6 +160,8 @@ function App() {
         {/* One template for every city page — content comes from src/data/cityPages.js */}
         <Route path="/locations/:citySlug" element={<CityPage />} />
         <Route path="/about"        element={<AboutPage />} />
+        <Route path="/articles"     element={<ArticlesPage />} />
+        <Route path="/articles/:slug" element={<ArticlePage />} />
         <Route path="/faq"          element={<FaqPage />} />
         <Route path="/practice"     element={<PermitPractice />} />
         <Route path="/new-drivers"  element={<NewDrivers />} />

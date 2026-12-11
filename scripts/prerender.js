@@ -13,10 +13,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const SITE_URL = "https://www.yourbds.com";
 
-const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.js")));
+const { render, buildLlmsText, ARTICLES } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.js")));
 const template = await readFile(path.join(dist, "index.html"), "utf8");
 const sitemap = await readFile(path.join(root, "public", "sitemap.xml"), "utf8");
-const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+// Articles add themselves: no need to edit the sitemap by hand.
+const articleRoutes = ARTICLES.map((a) => `/articles/${a.slug}`);
+const routes = [
+  ...[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname),
+  ...articleRoutes,
+];
 
 const ROOT_BLOCK = /<!--app-start-->[\s\S]*<!--app-end-->/;
 if (!ROOT_BLOCK.test(template)) throw new Error("index.html is missing the app-start/app-end markers");
@@ -77,6 +82,11 @@ for (const route of routes) {
 }
 await write("404.html", await page("/this-page-does-not-exist"));
 await write("app.html", template.replace(/<meta\s+name="robots"[^>]*>/, '<meta name="robots" content="noindex, nofollow" />'));
+await write("llms.txt", buildLlmsText());
+const articleUrls = ARTICLES.map(
+  (a) => `  <url>\n    <loc>${SITE_URL}/articles/${a.slug}</loc>\n    <lastmod>${a.date}</lastmod>\n  </url>\n`
+).join("");
+await write("sitemap.xml", sitemap.replace("</urlset>", () => `${articleUrls}</urlset>`));
 await rm(path.join(root, "dist-ssr"), { recursive: true, force: true });
 
 console.log(`Pre-built ${routes.length} pages, plus 404.html and app.html`);

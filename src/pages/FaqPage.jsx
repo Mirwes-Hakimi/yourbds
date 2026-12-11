@@ -1,3 +1,4 @@
+import BookWithAI from "../components/BookWithAI";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import infoStyles from "../styles/InfoPage.module.css";
@@ -75,6 +76,7 @@ export default function FaqPage() {
             );
           })}
         </div>
+        <BookWithAI />
       </div>
     </div>
   );
