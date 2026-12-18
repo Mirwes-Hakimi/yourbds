@@ -222,13 +222,17 @@ const lowestDmvPrice = Math.min(
   ...Object.values(PACKAGES.find((p) => p.type === "DMV").cities)
 );
 
+const lowestEightHourPrice = Math.min(
+  ...Object.values(PACKAGES.find((p) => p.sessions === 4).cities)
+);
+
 // ── Featured packages (preview — full list + city pricing on /packages) ──
 
 const featuredPackages = [
   { title: "Two-Hour Driving Lesson", price: 180, sessions: 1, blurb: "A single focused session to build core skills." },
   { title: "DMV Drive Test", price: lowestDmvPrice, from: true, sessions: 1, blurb: "Your behind-the-wheel road test, done with us." },
   { title: "Mock Test", price: 210, sessions: 1, blurb: "A simulated road test with feedback before the real thing." },
-  { title: "Eight-Hour Driving Lesson", price: 640, sessions: 4, blurb: "Our most complete training package." },
+  { title: "Eight-Hour Driving Lesson", price: lowestEightHourPrice, from: true, sessions: 4, blurb: "Our most complete training package." },
 ];
 
 // ── Testimonials — real reviews from our Google Business listing ──

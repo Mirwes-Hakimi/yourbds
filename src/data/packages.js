@@ -291,7 +291,8 @@ export const PACKAGES = [
     type: "TRAINING",
     sessions: 4,
     popular: false,
-    cities: flatCities(640),
+    // Filled in below: 4x that city's 2-hour price after the promo.
+    cities: {},
     features: [
       "✔️ Split into four sessions on different days",
       "✔️ Pick-up and drop-off included",
@@ -307,8 +308,7 @@ export const PACKAGES = [
     sessions: 1,
     popular: false,
     sessionDurationMinutes: 180,
-    // Filled in below: $330 stored ($310 after the promo) in cities where the
-    // DMV package is $250 stored ($230 final); $350 stored ($330 final) elsewhere.
+    // Filled in below: always $80 more than that city's DMV package.
     cities: {},
     features: [
       "✔️ 2 hours of warm-up practice before your test",
@@ -320,7 +320,14 @@ export const PACKAGES = [
   },
 ];
 
+// 8-hour: same hourly rate as the city's 2-hour package, so a far-away city
+// like Sacramento ($95/hr) is never sold at the cheaper standard-city rate.
+const twoHourCities = PACKAGES.find((p) => p.sessions === 1 && p.type === "TRAINING").cities;
+PACKAGES.find((p) => p.sessions === 4).cities = Object.fromEntries(
+  SERVED_CITIES.map((city) => [city, finalPrice(twoHourCities[city]) * 4 + DISCOUNT])
+);
+
 const dmvCities = PACKAGES.find((p) => p.type === "DMV").cities;
 PACKAGES.find((p) => p.type === "COMBO").cities = Object.fromEntries(
-  SERVED_CITIES.map((city) => [city, dmvCities[city] === 250 ? 330 : 350])
+  SERVED_CITIES.map((city) => [city, dmvCities[city] + 80])
 );
