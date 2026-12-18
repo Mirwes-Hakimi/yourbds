@@ -307,7 +307,9 @@ export const PACKAGES = [
     sessions: 1,
     popular: false,
     sessionDurationMinutes: 180,
-    cities: flatCities(350),
+    // Filled in below: $330 stored ($310 after the promo) in cities where the
+    // DMV package is $250 stored ($230 final); $350 stored ($330 final) elsewhere.
+    cities: {},
     features: [
       "✔️ 2 hours of warm-up practice before your test",
       "✔️ DMV road test included",
@@ -317,3 +319,8 @@ export const PACKAGES = [
     ],
   },
 ];
+
+const dmvCities = PACKAGES.find((p) => p.type === "DMV").cities;
+PACKAGES.find((p) => p.type === "COMBO").cities = Object.fromEntries(
+  SERVED_CITIES.map((city) => [city, dmvCities[city] === 250 ? 330 : 350])
+);
