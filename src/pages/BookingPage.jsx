@@ -28,6 +28,19 @@ import { PROMO_NAME, discountFor } from "../data/packages";
 // startTime, just a signal to switch that session into manual-entry mode.
 const CUSTOM_TIME_VALUE = "__custom__";
 
+// Choices for the optional "How did you hear about us?" question.
+const HEARD_FROM_OPTIONS = [
+  "Google search",
+  "Google Maps",
+  "Yelp",
+  "Instagram",
+  "Facebook",
+  "TikTok",
+  "ChatGPT or another AI assistant",
+  "Friend or family",
+  "Other",
+];
+
 export default function BookingPage() {
   const { state, search } = useLocation();
   const navigate = useNavigate();
@@ -57,6 +70,7 @@ export default function BookingPage() {
     parentName: "",                                       // optional — shown on the calendar invite if provided
     dmvLocation: "",                                      // which DMV office the road test is at (DMV/Combo/Mock packages)
     notes: "",                                            // optional — anything else the customer wants us to know
+    heardFrom: "",                                        // optional — how they found us
     agreedToTerms: false,                                 // terms checkbox
     sessions: [],                                         // array to store session data
   });
@@ -360,6 +374,7 @@ const endTime = addMinutesToTime(startTime, duration);
           // Where this customer came from (Google Ads, ChatGPT ads, etc.) —
           // captured from the landing URL, see src/lib/attribution.js.
           ...getAttribution(),
+          heardFrom: formData.heardFrom || null,
           createdAt: serverTimestamp(),
         }),
         20000,
@@ -829,6 +844,16 @@ const endTime = addMinutesToTime(startTime, duration);
             rows={3}
             maxLength={1000}
           />
+        </label>
+
+        <label className={styles.fieldLabel}>
+          How did you hear about us? (optional)
+          <select name="heardFrom" value={formData.heardFrom} onChange={handleFieldChange}>
+            <option value="">Select one</option>
+            {HEARD_FROM_OPTIONS.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
         </label>
 
         {/* Terms and conditions */}

@@ -186,7 +186,8 @@ export default function AdminPage() {
   // the more reliable way to catch it. Counted across ALL bookings, not
   // just the current filter tab, so a duplicate still shows even if one
   // copy was already marked cancelled.
-  const normalizePhone = (p) => (p || "").replace(/\D/g, "");
+  // A leading US country code is dropped so "+1 510..." matches "510...".
+  const normalizePhone = (p) => (p || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
   const phoneCounts = {};
   for (const b of bookings) {
     const key = normalizePhone(b.phone);
@@ -247,14 +248,22 @@ export default function AdminPage() {
                 </h2>
                 <p className={styles.packageLabel}>{booking.package}</p>
                 {/* Always shown, even with no tracked source — a blank line here
-                    used to look like a bug, when it just means the visitor
-                    arrived with no utm_source in the URL (direct visit, plain
-                    Google search, bookmark, typed the address, etc.). */}
+                    used to look like a bug. Ad/link tags win; otherwise the
+                    referring website; "direct" means we got neither (typed
+                    address, bookmark, a link in a text, older bookings). */}
                 <p className={styles.sourceTag}>
                   Source: {booking.source
                     ? [booking.source, booking.medium, booking.campaign].filter(Boolean).join(" / ")
+                    : booking.referrer
+                    ? `${booking.referrer} (no ad link used)`
                     : "Direct / not tracked (no ad link used)"}
                 </p>
+                {booking.source && booking.referrer && (
+                  <p className={styles.sourceTag}>Referring site: {booking.referrer}</p>
+                )}
+                {booking.heardFrom && (
+                  <p className={styles.sourceTag}>Heard about us: {booking.heardFrom}</p>
+                )}
                 {phoneCounts[normalizePhone(booking.phone)] > 1 && (
                   <p className={styles.duplicateWarning}>
                     ⚠ {phoneCounts[normalizePhone(booking.phone)]} bookings share this phone number — check for a duplicate submission

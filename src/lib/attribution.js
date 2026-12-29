@@ -4,6 +4,10 @@
 // can be saved on the booking record later, even if they browse several
 // pages before actually booking.
 //
+// It also remembers the referring website (google.com, yelp.com, ...), which
+// covers visitors who arrive with no tags at all. Some apps and text
+// messages send no referrer, so those still show as direct.
+//
 // Reads two kinds of URL parameters on landing:
 //  1. Standard utm_source / utm_medium / utm_campaign — only present if
 //     WE put them on the ad's destination URL ourselves.
@@ -36,11 +40,45 @@ const CLICK_ID_SOURCES = [
   { param: "ylpcid", source: "yelp", medium: "cpc" },
 ];
 
+const REFERRER_KEY = "bds_referrer";
+
+// Sites a customer passes through mid-booking or mid-login. Coming back from
+// one of these says nothing about how they found us.
+const IGNORED_REFERRERS = /(^|\.)(stripe\.com|firebaseapp\.com|accounts\.google\.com)$/;
+
+// Saves the hostname of the outside website that sent this visitor, if any.
+function captureReferrer() {
+  try {
+    if (!document.referrer) return;
+    const bare = (host) => host.replace(/^www\./, "");
+    const host = bare(new URL(document.referrer).hostname);
+    if (!host || host === bare(window.location.hostname)) return;
+    if (IGNORED_REFERRERS.test(host)) return;
+
+    localStorage.setItem(REFERRER_KEY, JSON.stringify({ host, capturedAt: Date.now() }));
+  } catch (err) {
+    console.error("Failed to capture referrer:", err);
+  }
+}
+
+function getReferrer() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(REFERRER_KEY));
+    if (!stored || Date.now() - stored.capturedAt > MAX_AGE_MS) return null;
+    return stored.host;
+  } catch (err) {
+    console.error("Failed to read referrer:", err);
+    return null;
+  }
+}
+
 // Call once when the app loads. If the current URL has any tracking
 // params, they become the new stored attribution (last-touch) —
 // otherwise, whatever was already stored is left alone so navigating
 // to a second page doesn't erase it.
 export function captureAttributionFromUrl() {
+  captureReferrer();
+
   try {
     const params = new URLSearchParams(window.location.search);
     let source = params.get("utm_source");
@@ -104,6 +142,10 @@ const EMPTY_ATTRIBUTION = {
 // fields to save alongside it. Returns nulls if nothing was ever
 // captured, or if the stored value is older than MAX_AGE_MS.
 export function getAttribution() {
+  return { ...getTagAttribution(), referrer: getReferrer() };
+}
+
+function getTagAttribution() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return EMPTY_ATTRIBUTION;
