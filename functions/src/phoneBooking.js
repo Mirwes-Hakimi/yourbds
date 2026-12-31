@@ -17,6 +17,11 @@
 export const TIME_ZONE = "America/Los_Angeles";
 export const DEFAULT_MAX_CONCURRENT = 2; // number of instructors
 export const DEFAULT_DURATION_MINUTES = 120; // one standard session
+// Instructors need about 30 minutes to drive between students, so a lesson
+// only counts as free time once 30 minutes have passed since it ended (and
+// 30 minutes before it starts). Two lessons 8-10 AM mean the next ones can
+// start at 10:30 AM.
+export const TRAVEL_BUFFER_MINUTES = 30;
 const MAX_DAYS_AHEAD = 180;
 
 const LOCAL_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/;
@@ -213,17 +218,21 @@ export async function handlePhoneBooking(body, deps) {
   }
   const v = checked.value;
   const end = addMinutesLocal(v.start, v.duration);
-  const startMs = localToUtcMs(v.start);
-  const endMs = localToUtcMs(end);
 
-  const events = await deps.listEventsInWindow(localToRfc3339(v.start), localToRfc3339(end));
-  const already = countOverlapping(events, startMs, endMs);
+  // Look 30 minutes past each side of the requested lesson, so a lesson
+  // that ends less than 30 minutes before it, or starts less than 30 minutes
+  // after it, still takes that instructor.
+  const buffer = deps.bufferMinutes ?? TRAVEL_BUFFER_MINUTES;
+  const windowStart = addMinutesLocal(v.start, -buffer);
+  const windowEnd = addMinutesLocal(end, buffer);
+  const events = await deps.listEventsInWindow(localToRfc3339(windowStart), localToRfc3339(windowEnd));
+  const already = countOverlapping(events, localToUtcMs(windowStart), localToUtcMs(windowEnd));
   if (already >= maxConcurrent) {
     return {
       booked: false,
       reason: "full",
       lessons_at_that_time: already,
-      message: `All ${maxConcurrent} instructors are already booked at that time. Offer the caller another time.`,
+      message: `All ${maxConcurrent} instructors are busy then, counting ${buffer} minutes of travel time before and after each lesson. Offer the caller another time, at least ${buffer} minutes after the lessons around it end.`,
     };
   }
 
