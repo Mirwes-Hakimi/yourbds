@@ -134,6 +134,36 @@ export async function listEventsInWindow(timeMin, timeMax) {
   return response.data.items || [];
 }
 
+// All events in a window, following page tokens (up to 1,000 events).
+// Used by the phone agent's appointment lookup, which needs every lesson
+// in the next few months, not only the first 50.
+export async function listUpcomingEvents(timeMin, timeMax) {
+  const calendarId = requireEnv("GOOGLE_CALENDAR_ID");
+  const auth = await buildJwtClient();
+  const { calendar } = await import("@googleapis/calendar");
+  const calendarClient = calendar({ version: "v3", auth });
+
+  const items = [];
+  let pageToken;
+  for (let page = 0; page < 4; page++) {
+    const response = await calendarClient.events.list({
+      calendarId,
+      timeMin,
+      timeMax,
+      singleEvents: true,
+      showDeleted: false,
+      maxResults: 250,
+      orderBy: "startTime",
+      timeZone: TIME_ZONE,
+      pageToken,
+    });
+    items.push(...(response.data.items || []));
+    pageToken = response.data.nextPageToken;
+    if (!pageToken) break;
+  }
+  return items;
+}
+
 // booking.startDateTime / endDateTime must be LOCAL datetime strings with
 // no "Z" and no UTC offset, e.g. "2026-08-01T14:00:00" — paired with
 // timeZone below, Google resolves DST correctly for that exact date

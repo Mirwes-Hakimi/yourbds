@@ -184,7 +184,7 @@ export function validateArgs(args, nowMs = Date.now()) {
   };
 }
 
-function humanDate(local) {
+export function humanDate(local) {
   const p = parseLocal(local);
   const d = new Date(Date.UTC(p.y, p.mo - 1, p.d));
   return d.toLocaleDateString("en-US", {
@@ -195,7 +195,7 @@ function humanDate(local) {
   });
 }
 
-function humanTime(local) {
+export function humanTime(local) {
   const p = parseLocal(local);
   const h12 = p.h % 12 === 0 ? 12 : p.h % 12;
   const ampm = p.h < 12 ? "AM" : "PM";
