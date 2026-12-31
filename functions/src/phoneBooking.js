@@ -100,18 +100,29 @@ export function localToRfc3339(local, zone = TIME_ZONE) {
 // Counts calendar events that overlap [startMs, endMs). Skips cancelled
 // events, all-day events and events marked "free" (transparent), since
 // those don't take an instructor.
+// Counts lessons that overlap [startMs, endMs). The same lesson saved twice
+// (same title, ignoring case and spacing, with the same start and end) counts
+// once, so a duplicate website booking doesn't block a free instructor.
 export function countOverlapping(events, startMs, endMs) {
-  return (events || []).filter((ev) => {
-    if (!ev || ev.status === "cancelled") return false;
-    if (ev.transparency === "transparent") return false;
+  const seen = new Set();
+  let count = 0;
+  for (const ev of events || []) {
+    if (!ev || ev.status === "cancelled") continue;
+    if (ev.transparency === "transparent") continue;
     const s = ev.start?.dateTime;
     const e = ev.end?.dateTime;
-    if (!s || !e) return false; // all-day event
+    if (!s || !e) continue; // all-day event
     const evStart = Date.parse(s);
     const evEnd = Date.parse(e);
-    if (Number.isNaN(evStart) || Number.isNaN(evEnd)) return false;
-    return evStart < endMs && evEnd > startMs;
-  }).length;
+    if (Number.isNaN(evStart) || Number.isNaN(evEnd)) continue;
+    if (!(evStart < endMs && evEnd > startMs)) continue;
+    const title = String(ev.summary || "").toLowerCase().replace(/\s+/g, " ").trim();
+    const key = `${title}|${evStart}|${evEnd}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    count += 1;
+  }
+  return count;
 }
 
 // Retell sends custom function calls as { call, name, args } by default,
