@@ -74,3 +74,26 @@ After it, add a Conversation node that reads the result:
   three at once is possible in a rare race. Fine at current call volume.
 - The same lesson saved twice (same title, same start and end) counts once.
 - Change `MAX_CONCURRENT_LESSONS` in `index.js` when you add an instructor.
+
+## Appointment lookup by phone, then email (findAppointment)
+
+Deploy:
+
+```
+firebase deploy --only functions:findAppointment
+```
+
+Then turn on public access for `findappointment` in Cloud Run, the same way as `phoneBooking`.
+It uses the same `RETELL_BOOKING_SECRET` and the same `x-booking-secret` header.
+
+Retell Custom Function:
+
+- Name: `find_appointment_by_phone`
+- POST to the `findAppointment` URL, header `x-booking-secret` = the same secret
+- Parameters: `phone` (string, the caller's number, use {{user_number}}) and `email` (string, optional)
+- Response: `found`, `matched_by` ("phone", "email" or "none"), up to 5 `appointments`
+  (`student_name`, `session`, `day`, `time`, `start`) and a `message` for the agent.
+
+It compares the last 10 digits of the caller's number with the "Student Number",
+"Phone Number" and "Parent Phone" lines of each lesson in the next 120 days, then
+tries the email. It never changes the calendar.

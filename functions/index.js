@@ -10,8 +10,9 @@ import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import cors from "cors";
 import { z } from "zod";
-import { createBookingEvent, listEventsInWindow } from "./src/googleCalendar.js";
+import { createBookingEvent, listEventsInWindow, listUpcomingEvents } from "./src/googleCalendar.js";
 import { handlePhoneBooking } from "./src/phoneBooking.js";
+import { handleFindAppointment } from "./src/findAppointment.js";
 import { timingSafeEqual } from "node:crypto";
 import {
   createCheckoutSession as createStripeCheckoutSession,
@@ -278,6 +279,44 @@ export const phoneBooking = onRequest(
         booked: false,
         reason: "error",
         message: "The booking system had a problem. Tell the caller a representative will call them back to schedule.",
+      });
+    }
+  }
+);
+
+// Lets the Retell phone agent look up a caller's upcoming lessons, by the
+// number they are calling from first, then by email. Same shared secret
+// header as phoneBooking. Read only: it never changes the calendar.
+export const findAppointment = onRequest(
+  {
+    secrets: [
+      GOOGLE_CLIENT_EMAIL,
+      GOOGLE_PRIVATE_KEY,
+      GOOGLE_CALENDAR_ID,
+      GOOGLE_IMPERSONATE_EMAIL,
+      RETELL_BOOKING_SECRET,
+    ],
+  },
+  async (req, res) => {
+    if (req.method !== "POST") {
+      res.status(405).json({ error: "Method not allowed" });
+      return;
+    }
+    if (!secretMatches(req.headers["x-booking-secret"], process.env.RETELL_BOOKING_SECRET)) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    try {
+      const result = await handleFindAppointment(req.body, { listUpcomingEvents });
+      res.status(200).json(result);
+    } catch (err) {
+      console.error("Appointment lookup failed", { message: err?.message, code: err?.code });
+      res.status(200).json({
+        found: false,
+        matched_by: "error",
+        appointments: [],
+        message: "The lookup had a problem. Tell the caller a representative will call or text to confirm.",
       });
     }
   }
