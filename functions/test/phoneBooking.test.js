@@ -69,8 +69,9 @@ test("books when one lesson is already at that time", async () => {
   const res = await handlePhoneBooking({ args: goodArgs }, {
     nowMs: NOW,
     listEventsInWindow: async (min, max) => {
-      assert.equal(min, "2027-01-02T12:00:00-08:00");
-      assert.equal(max, "2027-01-02T14:00:00-08:00");
+      // 30 minutes of travel time on each side of 12-2 PM
+      assert.equal(min, "2027-01-02T11:30:00-08:00");
+      assert.equal(max, "2027-01-02T14:30:00-08:00");
       return [ev("2027-01-02T12:00:00-08:00", "2027-01-02T14:00:00-08:00")];
     },
     createBookingEvent: async (b) => { created = b; return { eventId: "e1" }; },
@@ -105,4 +106,51 @@ test("returns a readable error for missing details", async () => {
   });
   assert.equal(res.booked, false);
   assert.equal(res.reason, "invalid");
+});
+
+const at = (start) => ({ ...goodArgs, start });
+const twoAt8 = async () => [
+  ev("2027-01-02T08:00:00-08:00", "2027-01-02T10:00:00-08:00", { summary: "Session 1: A & Best Driving School" }),
+  ev("2027-01-02T08:00:00-08:00", "2027-01-02T10:00:00-08:00", { summary: "Session 1: B & Best Driving School" }),
+];
+
+test("two lessons 8-10 AM: 10 AM is full because of travel time", async () => {
+  const res = await handlePhoneBooking(at("2027-01-02T10:00:00"), {
+    nowMs: NOW,
+    listEventsInWindow: twoAt8,
+    createBookingEvent: async () => { throw new Error("should not book"); },
+  });
+  assert.equal(res.booked, false);
+  assert.equal(res.reason, "full");
+  assert.match(res.message, /30 minutes/);
+});
+
+test("two lessons 8-10 AM: 10:30 AM books", async () => {
+  const res = await handlePhoneBooking(at("2027-01-02T10:30:00"), {
+    nowMs: NOW,
+    listEventsInWindow: twoAt8,
+    createBookingEvent: async () => ({ eventId: "e2" }),
+  });
+  assert.equal(res.booked, true);
+});
+
+test("two lessons starting at 12:15 PM block a 10 AM-12 PM lesson", async () => {
+  const res = await handlePhoneBooking(at("2027-01-02T10:00:00"), {
+    nowMs: NOW,
+    listEventsInWindow: async () => [
+      ev("2027-01-02T12:15:00-08:00", "2027-01-02T14:15:00-08:00", { summary: "Session 1: A & Best Driving School" }),
+      ev("2027-01-02T12:15:00-08:00", "2027-01-02T14:15:00-08:00", { summary: "Session 1: B & Best Driving School" }),
+    ],
+    createBookingEvent: async () => { throw new Error("should not book"); },
+  });
+  assert.equal(res.booked, false);
+});
+
+test("one lesson 8-10 AM leaves the other instructor free at 10 AM", async () => {
+  const res = await handlePhoneBooking(at("2027-01-02T10:00:00"), {
+    nowMs: NOW,
+    listEventsInWindow: async () => (await twoAt8()).slice(0, 1),
+    createBookingEvent: async () => ({ eventId: "e3" }),
+  });
+  assert.equal(res.booked, true);
 });

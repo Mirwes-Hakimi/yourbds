@@ -13,6 +13,7 @@ import {
   buildSessionsText,
   syncSessionToCalendar,
   sendBookingEmails,
+  findUnavailableSessions,
 } from "../lib/booking";
 import { getAttribution } from "../lib/attribution";
 import { trackAppointmentScheduled } from "../lib/adPixel";
@@ -336,6 +337,21 @@ const endTime = addMinutesToTime(startTime, duration);
 
     try {
       setSubmitting(true);
+
+      // ── Step 0: Make sure an instructor is free for every session ──
+      // Counts lessons already on the calendar, plus 30 minutes of travel
+      // time before and after each one (instructors drive between students).
+      // If the check can't run, it returns null and we book as before.
+      const unavailable = await findUnavailableSessions(formData.sessions);
+      if (unavailable && unavailable.length > 0) {
+        const list = unavailable
+          .map((i) => `Session ${i + 1} (${formData.sessions[i].date} at ${formatTime12(formData.sessions[i].startTime)})`)
+          .join(", ");
+        throw new Error(
+          `Sorry, our instructors are booked at that time: ${list}. ` +
+            "We leave 30 minutes between lessons for travel. Please pick another time."
+        );
+      }
 
       // ── Step 1: Save the booking to Firestore ──
       // Signing up is optional, so guests (user === null) can book too —
