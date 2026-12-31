@@ -13,6 +13,7 @@ import { z } from "zod";
 import { createBookingEvent, listEventsInWindow, listUpcomingEvents } from "./src/googleCalendar.js";
 import { handlePhoneBooking } from "./src/phoneBooking.js";
 import { handleFindAppointment } from "./src/findAppointment.js";
+import { handleCheckAvailability } from "./src/availability.js";
 import { timingSafeEqual } from "node:crypto";
 import {
   createCheckoutSession as createStripeCheckoutSession,
@@ -319,5 +320,48 @@ export const findAppointment = onRequest(
         message: "The lookup had a problem. Tell the caller a representative will call or text to confirm.",
       });
     }
+  }
+);
+
+// ─────────────────────────────────────────────────────────────
+// checkAvailability — called by the website's booking form before it saves
+// a booking. Answers, for each session, whether an instructor is free then,
+// counting 30 minutes of travel time before and after every lesson (same
+// rule as phoneBooking). Read only, and it returns only yes/no per session,
+// so it needs no secret. See src/availability.js.
+// ─────────────────────────────────────────────────────────────
+const AVAILABILITY_REQUESTS_PER_10_MIN = 30;
+
+export const checkAvailability = onRequest(
+  {
+    secrets: [
+      GOOGLE_CLIENT_EMAIL,
+      GOOGLE_PRIVATE_KEY,
+      GOOGLE_CALENDAR_ID,
+      GOOGLE_IMPERSONATE_EMAIL,
+    ],
+  },
+  (req, res) => {
+    corsHandler(req, res, async () => {
+      if (req.method !== "POST") {
+        res.status(405).json({ error: "Method not allowed" });
+        return;
+      }
+      const ip = req.headers["x-forwarded-for"] || req.ip || "unknown";
+      if (isRateLimited(String(ip), AVAILABILITY_REQUESTS_PER_10_MIN)) {
+        res.status(429).json({ error: "Too many requests. Please try again later." });
+        return;
+      }
+      try {
+        const result = await handleCheckAvailability(req.body, {
+          listEventsInWindow,
+          maxConcurrent: MAX_CONCURRENT_LESSONS,
+        });
+        res.status(result.ok ? 200 : 400).json(result);
+      } catch (err) {
+        console.error("Availability check failed", { message: err?.message, code: err?.code });
+        res.status(500).json({ ok: false, error: "Could not check availability." });
+      }
+    });
   }
 );

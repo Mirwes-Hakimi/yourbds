@@ -11,8 +11,16 @@ Travel time: instructors need about 30 minutes to drive between students, so
 the count includes any lesson that ends less than 30 minutes before the
 requested lesson or starts less than 30 minutes after it
 (`TRAVEL_BUFFER_MINUTES` in `src/phoneBooking.js`). Two lessons 8-10 AM mean
-the next phone booking can start at 10:30 AM. This covers phone bookings
-only.
+the next booking can start at 10:30 AM.
+
+The website uses the same rule: before the booking form saves, it calls the
+`checkAvailability` Cloud Function (`src/availability.js`), which answers
+yes or no for each session. If a session is taken, the customer is asked to
+pick another time. If the check can't run (not deployed yet, network error),
+the form books as before. The form finds the function by swapping
+`createBooking` for `checkAvailability` in `VITE_CALENDAR_FUNCTION_URL`, or
+you can set `VITE_AVAILABILITY_FUNCTION_URL`. After deploying it, turn on
+public access for it in Cloud Run, the same way as the other functions.
 
 Logic: `src/phoneBooking.js`. Tests: `npm test` inside `functions/`.
 

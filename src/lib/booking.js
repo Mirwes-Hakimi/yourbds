@@ -45,6 +45,55 @@ export const buildSessionsText = (sessions) =>
     })
     .join("\n");
 
+// Asks the checkAvailability Cloud Function whether an instructor is free
+// for each session, counting 30 minutes of travel time before and after
+// every lesson already on the calendar. Returns the 0-based indexes of the
+// sessions that are NOT available, or null if the check couldn't run (not
+// configured, network error, timeout). On null the form books as before,
+// so a hiccup here never stops a customer from booking.
+//
+// The URL comes from VITE_AVAILABILITY_FUNCTION_URL, or else is derived
+// from VITE_CALENDAR_FUNCTION_URL (same project and region, so only the
+// function name differs).
+export const findUnavailableSessions = async (sessions) => {
+  const calendarUrl = import.meta.env.VITE_CALENDAR_FUNCTION_URL || "";
+  const functionUrl =
+    import.meta.env.VITE_AVAILABILITY_FUNCTION_URL ||
+    (calendarUrl.endsWith("/createBooking")
+      ? calendarUrl.replace(/\/createBooking$/, "/checkAvailability")
+      : "");
+  if (!functionUrl) {
+    console.error("Availability check URL is not set, skipping the check.");
+    return null;
+  }
+
+  try {
+    const response = await withTimeout(
+      fetch(functionUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sessions: sessions.map((s) => ({
+            start: `${s.date}T${s.startTime}`,
+            end: `${s.date}T${s.endTime}`,
+          })),
+        }),
+      }),
+      15000,
+      "Availability check timed out"
+    );
+    if (!response.ok) throw new Error(`Availability check failed (${response.status})`);
+    const body = await response.json();
+    if (!body?.ok || !Array.isArray(body.sessions)) throw new Error("Bad availability response");
+    return body.sessions
+      .map((s, i) => (s.available === false ? i : -1))
+      .filter((i) => i >= 0);
+  } catch (err) {
+    console.error("Availability check could not run, booking anyway:", err);
+    return null;
+  }
+};
+
 // Creates one Google Calendar event (via the createBooking Cloud Function)
 // for a single session. Best effort — a failure here never blocks the
 // booking itself, since Firestore is already the source of truth by the

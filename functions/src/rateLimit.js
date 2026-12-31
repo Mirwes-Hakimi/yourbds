@@ -16,11 +16,13 @@ const MAX_REQUESTS = 5;
 
 const requestLog = new Map(); // ip -> timestamps (ms) of recent requests
 
-export function isRateLimited(ip) {
+// `max` lets a read-only route (like the website's availability check,
+// which a customer may run a few times while picking a time) allow more.
+export function isRateLimited(ip, max = MAX_REQUESTS) {
   const now = Date.now();
   const recent = (requestLog.get(ip) || []).filter((t) => now - t < WINDOW_MS);
 
-  if (recent.length >= MAX_REQUESTS) {
+  if (recent.length >= max) {
     requestLog.set(ip, recent);
     return true;
   }

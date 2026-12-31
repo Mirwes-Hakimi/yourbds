@@ -130,6 +130,16 @@ export function countOverlapping(events, startMs, endMs) {
   return count;
 }
 
+// Counts lessons that would take an instructor during [startLocal, endLocal),
+// travel time included. `listEventsInWindow(timeMinRfc3339, timeMaxRfc3339)`
+// reads the calendar.
+export async function countBusyInstructors(startLocal, endLocal, listEventsInWindow, buffer = TRAVEL_BUFFER_MINUTES) {
+  const windowStart = addMinutesLocal(startLocal, -buffer);
+  const windowEnd = addMinutesLocal(endLocal, buffer);
+  const events = await listEventsInWindow(localToRfc3339(windowStart), localToRfc3339(windowEnd));
+  return countOverlapping(events, localToUtcMs(windowStart), localToUtcMs(windowEnd));
+}
+
 // Retell sends custom function calls as { call, name, args } by default,
 // or just the args when "args only" is chosen. Accept both.
 export function extractArgs(body) {
@@ -223,10 +233,7 @@ export async function handlePhoneBooking(body, deps) {
   // that ends less than 30 minutes before it, or starts less than 30 minutes
   // after it, still takes that instructor.
   const buffer = deps.bufferMinutes ?? TRAVEL_BUFFER_MINUTES;
-  const windowStart = addMinutesLocal(v.start, -buffer);
-  const windowEnd = addMinutesLocal(end, buffer);
-  const events = await deps.listEventsInWindow(localToRfc3339(windowStart), localToRfc3339(windowEnd));
-  const already = countOverlapping(events, localToUtcMs(windowStart), localToUtcMs(windowEnd));
+  const already = await countBusyInstructors(v.start, end, deps.listEventsInWindow, buffer);
   if (already >= maxConcurrent) {
     return {
       booked: false,
