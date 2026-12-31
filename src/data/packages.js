@@ -9,7 +9,10 @@
 // Cities we serve — used to build a flat (same price everywhere) pricing
 // table for packages that don't have per-city pricing data yet.
 // PRICING RULE for "standard" cities (everywhere except San Francisco, Daly
-// City, Sacramento, and Brentwood, which have their own distinct pricing):
+// City, the Sacramento region, and Brentwood, which have their own pricing).
+// San Francisco and Sacramento County use the same rule from a $199 2-hour
+// price: $199 x session count, so base prices $219 / $418 / $617.
+// For standard cities:
 // after the $20 promo below, the training packages must come out to an
 // exact multiple of the 2-hour price — $160 × session count ($160/$320/$480
 // for 2/4/6 hours) — so a 4- or 6-hour booking costs exactly what that many
@@ -59,7 +62,7 @@ export const PACKAGES = [
     sessions: 1,
     popular: false,
     cities: {
-      "San Francisco": 210,
+      "San Francisco": 219,
       "Daly City": 200,
       "Livermore": 210,
       "Pleasanton": 180,
@@ -92,12 +95,12 @@ export const PACKAGES = [
       "Corte Madera": 210,
       "Vallejo": 180,
       "Fairfield": 210,
-      "Sacramento": 210,
-      "Folsom": 210,
-      "Elk Grove": 210,
+      "Sacramento": 219,
+      "Folsom": 219,
+      "Elk Grove": 219,
       "Roseville": 210,
-      "Rancho Cordova": 210,
-      "Citrus Heights": 210,
+      "Rancho Cordova": 219,
+      "Citrus Heights": 219,
       "Rocklin": 210,
     },
     features: [
@@ -112,7 +115,7 @@ export const PACKAGES = [
     sessions: 2,
     popular: false,
     cities: {
-      "San Francisco": 390,
+      "San Francisco": 418,
       "Daly City": 380,
       "Livermore": 390,
       "Pleasanton": 340,
@@ -145,12 +148,12 @@ export const PACKAGES = [
       "Corte Madera": 390,
       "Vallejo": 340,
       "Fairfield": 390,
-      "Sacramento": 390,
-      "Folsom": 390,
-      "Elk Grove": 390,
+      "Sacramento": 418,
+      "Folsom": 418,
+      "Elk Grove": 418,
       "Roseville": 390,
-      "Rancho Cordova": 390,
-      "Citrus Heights": 390,
+      "Rancho Cordova": 418,
+      "Citrus Heights": 418,
       "Rocklin": 390,
     },
     features: [
@@ -167,7 +170,7 @@ export const PACKAGES = [
     sessions: 3,
     popular: true,
     cities: {
-      "San Francisco": 590,
+      "San Francisco": 617,
       "Daly City": 550,
       "Livermore": 590,
       "Pleasanton": 500,
@@ -200,12 +203,12 @@ export const PACKAGES = [
       "Corte Madera": 590,
       "Vallejo": 500,
       "Fairfield": 590,
-      "Sacramento": 590,
-      "Folsom": 590,
-      "Elk Grove": 590,
+      "Sacramento": 617,
+      "Folsom": 617,
+      "Elk Grove": 617,
       "Roseville": 590,
-      "Rancho Cordova": 590,
-      "Citrus Heights": 590,
+      "Rancho Cordova": 617,
+      "Citrus Heights": 617,
       "Rocklin": 590,
     },
     features: [
@@ -308,7 +311,7 @@ export const PACKAGES = [
     sessions: 1,
     popular: false,
     sessionDurationMinutes: 180,
-    // Filled in below: always $80 more than that city's DMV package.
+    // Filled in below from that city's DMV package.
     cities: {},
     features: [
       "✔️ 2 hours of warm-up practice before your test",
@@ -327,7 +330,15 @@ PACKAGES.find((p) => p.sessions === 4).cities = Object.fromEntries(
   SERVED_CITIES.map((city) => [city, finalPrice(twoHourCities[city]) * 4 + DISCOUNT])
 );
 
+// Combo = DMV package + one extra hour: $80, or $99 (half the $199 2-hour
+// price) in San Francisco and Sacramento County.
+const HIGHER_HOUR_CITIES = [
+  "San Francisco", "Sacramento", "Folsom", "Elk Grove", "Rancho Cordova", "Citrus Heights",
+];
 const dmvCities = PACKAGES.find((p) => p.type === "DMV").cities;
 PACKAGES.find((p) => p.type === "COMBO").cities = Object.fromEntries(
-  SERVED_CITIES.map((city) => [city, dmvCities[city] + 80])
+  SERVED_CITIES.map((city) => [
+    city,
+    dmvCities[city] + (HIGHER_HOUR_CITIES.includes(city) ? 99 : 80),
+  ])
 );
