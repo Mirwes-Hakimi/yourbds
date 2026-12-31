@@ -10,7 +10,9 @@ import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import cors from "cors";
 import { z } from "zod";
-import { createBookingEvent } from "./src/googleCalendar.js";
+import { createBookingEvent, listEventsInWindow } from "./src/googleCalendar.js";
+import { handlePhoneBooking } from "./src/phoneBooking.js";
+import { timingSafeEqual } from "node:crypto";
 import {
   createCheckoutSession as createStripeCheckoutSession,
   constructWebhookEvent,
@@ -34,6 +36,10 @@ const GOOGLE_CALENDAR_ID = defineSecret("GOOGLE_CALENDAR_ID");
 const GOOGLE_IMPERSONATE_EMAIL = defineSecret("GOOGLE_IMPERSONATE_EMAIL");
 const STRIPE_SECRET_KEY = defineSecret("STRIPE_SECRET_KEY");
 const STRIPE_WEBHOOK_SECRET = defineSecret("STRIPE_WEBHOOK_SECRET");
+// Shared secret the Retell phone agent sends in the "x-booking-secret"
+// header, so only our agent can book through phoneBooking.
+//   firebase functions:secrets:set RETELL_BOOKING_SECRET
+const RETELL_BOOKING_SECRET = defineSecret("RETELL_BOOKING_SECRET");
 
 // One request = one calendar event = one session of a booking. A 4-hour
 // package (2 sessions) means the frontend calls this route twice.
@@ -216,5 +222,63 @@ export const stripeWebhook = onRequest(
     }
 
     res.status(200).send();
+  }
+);
+
+// ─────────────────────────────────────────────────────────────
+// phoneBooking — called server-to-server by the Retell AI phone agent
+// (as a Custom Function) when a caller books a lesson. Counts the
+// lessons already on the calendar at that time and books only if fewer
+// than MAX_CONCURRENT_LESSONS (one per instructor) are there. See
+// src/phoneBooking.js for the logic.
+//
+// No `corsHandler`: browsers never call this, only Retell does.
+// ─────────────────────────────────────────────────────────────
+
+const MAX_CONCURRENT_LESSONS = 2; // raise when you add an instructor
+
+function secretMatches(given, expected) {
+  const a = Buffer.from(String(given || ""));
+  const b = Buffer.from(String(expected || ""));
+  return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
+}
+
+export const phoneBooking = onRequest(
+  {
+    secrets: [
+      GOOGLE_CLIENT_EMAIL,
+      GOOGLE_PRIVATE_KEY,
+      GOOGLE_CALENDAR_ID,
+      GOOGLE_IMPERSONATE_EMAIL,
+      RETELL_BOOKING_SECRET,
+    ],
+  },
+  async (req, res) => {
+    if (req.method !== "POST") {
+      res.status(405).json({ error: "Method not allowed" });
+      return;
+    }
+    if (!secretMatches(req.headers["x-booking-secret"], process.env.RETELL_BOOKING_SECRET)) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    try {
+      const result = await handlePhoneBooking(req.body, {
+        listEventsInWindow,
+        createBookingEvent,
+        maxConcurrent: MAX_CONCURRENT_LESSONS,
+      });
+      // Always 200 with a readable message, so the agent can tell the
+      // caller what happened (booked, full, or what's missing).
+      res.status(200).json(result);
+    } catch (err) {
+      console.error("Phone booking failed", { message: err?.message, code: err?.code });
+      res.status(200).json({
+        booked: false,
+        reason: "error",
+        message: "The booking system had a problem. Tell the caller a representative will call them back to schedule.",
+      });
+    }
   }
 );

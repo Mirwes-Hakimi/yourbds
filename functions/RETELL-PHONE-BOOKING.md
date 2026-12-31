@@ -1,0 +1,76 @@
+# Phone booking for the Retell agent (two lessons at once)
+
+The `phoneBooking` Cloud Function lets the Retell phone agent book a lesson
+onto the same Google Calendar the website uses. Before booking it counts the
+lessons already on the calendar during that time (website bookings included)
+and only books if fewer than `MAX_CONCURRENT_LESSONS` (2, one per instructor)
+are there. If both instructors are taken it answers "full" and the agent
+offers another time.
+
+Logic: `src/phoneBooking.js`. Tests: `npm test` inside `functions/`.
+
+## 1. Set the shared secret (once)
+
+Pick a long random string, then:
+
+```
+firebase functions:secrets:set RETELL_BOOKING_SECRET
+```
+
+## 2. Deploy
+
+```
+cd functions
+npm install
+npm test
+npm run deploy
+```
+
+The deploy output prints the URL, something like
+`https://us-central1-<project>.cloudfunctions.net/phoneBooking`.
+
+## 3. Add it to the Retell agent
+
+In the Conversation Flow agent, add a **Function** node > **Custom Function**:
+
+- Name: `book_lesson`
+- Description: Book a driving lesson on the school calendar after the caller has given their details and chosen a time.
+- Method: POST, URL: the `phoneBooking` URL from step 2
+- Headers: `x-booking-secret` = the secret from step 1
+- Parameters (JSON schema):
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "student_name": { "type": "string", "description": "Student's full name" },
+    "student_email": { "type": "string", "description": "Email the caller spelled out" },
+    "phone": { "type": "string", "description": "Caller's phone number" },
+    "parent_name": { "type": "string", "description": "Parent or guardian name, if a teen" },
+    "date_of_birth": { "type": "string", "description": "Student's date of birth" },
+    "address": { "type": "string", "description": "Pickup address" },
+    "city": { "type": "string", "description": "City" },
+    "package": { "type": "string", "description": "Package name, e.g. 6 Hours" },
+    "price": { "type": "string", "description": "Package price from the price list" },
+    "dmv_location": { "type": "string", "description": "DMV office, only for road test packages" },
+    "start": { "type": "string", "description": "Lesson start in Los Angeles time, format YYYY-MM-DDTHH:mm:ss, e.g. 2027-01-02T12:00:00" },
+    "duration_minutes": { "type": "number", "description": "Session length in minutes, 120 for a normal session" }
+  },
+  "required": ["student_name", "student_email", "phone", "start"]
+}
+```
+
+Connect the Welcome node's "wants to book" transition to this Function node.
+After it, add a Conversation node that reads the result:
+
+- `booked: true` -> read back the day and time and say the invite is on its way.
+- `reason: "full"` -> say that time is taken and offer another time, then try again.
+- anything else -> say a representative will call back to schedule.
+
+## Notes
+
+- Books session 1 only. Later sessions of a package are scheduled as now.
+- Two calls in the same second could both see "one lesson" and both book, so
+  three at once is possible in a rare race. Fine at current call volume.
+- Duplicate website events (the same lesson saved twice) count twice.
+- Change `MAX_CONCURRENT_LESSONS` in `index.js` when you add an instructor.
