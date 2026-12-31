@@ -11,8 +11,8 @@ Travel time: instructors need about 30 minutes to drive between students, so
 the count includes any lesson that ends less than 30 minutes before the
 requested lesson or starts less than 30 minutes after it
 (`TRAVEL_BUFFER_MINUTES` in `src/phoneBooking.js`). Two lessons 8-10 AM mean
-the next phone booking can start at 10:30 AM. Website bookings don't use this
-check.
+the next phone booking can start at 10:30 AM. This covers phone bookings
+only.
 
 Logic: `src/phoneBooking.js`. Tests: `npm test` inside `functions/`.
 
