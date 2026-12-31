@@ -111,6 +111,29 @@ function buildDescription(booking) {
   ].join("\n");
 }
 
+// Lists the single (non-recurring-expanded) events on the booking calendar
+// that touch the window [timeMin, timeMax). Both must be RFC 3339 strings
+// WITH an offset (Google requires that for timeMin/timeMax). Used by the
+// phone booking check to count how many lessons already overlap a slot.
+export async function listEventsInWindow(timeMin, timeMax) {
+  const calendarId = requireEnv("GOOGLE_CALENDAR_ID");
+  const auth = await buildJwtClient();
+  const { calendar } = await import("@googleapis/calendar");
+  const calendarClient = calendar({ version: "v3", auth });
+
+  const response = await calendarClient.events.list({
+    calendarId,
+    timeMin,
+    timeMax,
+    singleEvents: true,
+    showDeleted: false,
+    maxResults: 50,
+    orderBy: "startTime",
+    timeZone: TIME_ZONE,
+  });
+  return response.data.items || [];
+}
+
 // booking.startDateTime / endDateTime must be LOCAL datetime strings with
 // no "Z" and no UTC offset, e.g. "2026-08-01T14:00:00" — paired with
 // timeZone below, Google resolves DST correctly for that exact date
