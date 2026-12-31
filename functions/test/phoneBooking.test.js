@@ -23,6 +23,18 @@ test("addMinutesLocal crosses midnight", () => {
   assert.equal(addMinutesLocal("2027-01-02T23:00:00", 120), "2027-01-03T01:00:00");
 });
 
+test("countOverlapping counts a duplicate booking once", () => {
+  const s = Date.parse("2027-01-05T13:00:00-08:00");
+  const e = Date.parse("2027-01-05T15:00:00-08:00");
+  const events = [
+    ev("2027-01-05T13:00:00-08:00", "2027-01-05T15:00:00-08:00", { summary: "Session 1: Jasmine  shewl  & Best Driving School" }),
+    ev("2027-01-05T13:00:00-08:00", "2027-01-05T15:00:00-08:00", { summary: "Session 1: jasmine shewl & Best Driving School" }),
+    ev("2027-01-05T14:00:00-08:00", "2027-01-05T16:00:00-08:00", { summary: "Session 2: Someone Else & Best Driving School" }),
+  ];
+  assert.equal(countOverlapping(events, s, e), 2);
+  assert.equal(countOverlapping(events.slice(0, 2), s, e), 1);
+});
+
 test("countOverlapping counts only real overlaps", () => {
   const s = Date.parse("2027-01-02T12:00:00-08:00");
   const e = Date.parse("2027-01-02T14:00:00-08:00");

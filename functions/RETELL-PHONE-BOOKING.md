@@ -72,5 +72,5 @@ After it, add a Conversation node that reads the result:
 - Books session 1 only. Later sessions of a package are scheduled as now.
 - Two calls in the same second could both see "one lesson" and both book, so
   three at once is possible in a rare race. Fine at current call volume.
-- Duplicate website events (the same lesson saved twice) count twice.
+- The same lesson saved twice (same title, same start and end) counts once.
 - Change `MAX_CONCURRENT_LESSONS` in `index.js` when you add an instructor.
