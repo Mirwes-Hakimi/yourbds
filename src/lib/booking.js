@@ -55,13 +55,46 @@ export const buildSessionsText = (sessions) =>
 // The URL comes from VITE_AVAILABILITY_FUNCTION_URL, or else is derived
 // from VITE_CALENDAR_FUNCTION_URL (same project and region, so only the
 // function name differs).
-export const findUnavailableSessions = async (sessions) => {
+const availabilityUrl = () => {
   const calendarUrl = import.meta.env.VITE_CALENDAR_FUNCTION_URL || "";
-  const functionUrl =
+  return (
     import.meta.env.VITE_AVAILABILITY_FUNCTION_URL ||
     (calendarUrl.endsWith("/createBooking")
       ? calendarUrl.replace(/\/createBooking$/, "/checkAvailability")
-      : "");
+      : "")
+  );
+};
+
+// For the booking form's time list: asks which of `starts` ("HH:MM") on
+// `date` ("YYYY-MM-DD") have an instructor free for `duration` minutes,
+// travel time included, reading the live Google Calendar. Returns an object
+// like { "10:00": false, "10:30": true }, or null if the check couldn't run
+// (then the form shows every time, as before).
+export const fetchDayAvailability = async (date, duration, starts) => {
+  const functionUrl = availabilityUrl();
+  if (!functionUrl || !date || starts.length === 0) return null;
+  try {
+    const response = await withTimeout(
+      fetch(functionUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date, duration, starts }),
+      }),
+      15000,
+      "Availability check timed out"
+    );
+    if (!response.ok) throw new Error(`Availability check failed (${response.status})`);
+    const body = await response.json();
+    if (!body?.ok || !Array.isArray(body.slots)) throw new Error("Bad availability response");
+    return Object.fromEntries(body.slots.map((s) => [s.start, s.available !== false]));
+  } catch (err) {
+    console.error("Could not load open times, showing all times:", err);
+    return null;
+  }
+};
+
+export const findUnavailableSessions = async (sessions) => {
+  const functionUrl = availabilityUrl();
   if (!functionUrl) {
     console.error("Availability check URL is not set, skipping the check.");
     return null;

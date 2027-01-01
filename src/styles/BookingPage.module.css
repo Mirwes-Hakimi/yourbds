@@ -203,6 +203,21 @@
 }
 
 /* Small note under the time picker showing the computed end time */
+/* Red "Not available" notes under a session's date or time. */
+.notAvailableNote {
+  grid-column: 1 / -1;
+  margin: -0.4rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ef4444;
+}
+
+/* Taken times in the time list. Browsers that draw the list themselves
+   (most phones) ignore this color, so the label also says "Not available". */
+.optionTaken {
+  color: #ef4444;
+}
+
 .sessionEndNote {
   grid-column: 1 / -1;
   margin: -0.4rem 0 0;

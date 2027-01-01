@@ -14,6 +14,7 @@ import {
   syncSessionToCalendar,
   sendBookingEmails,
   findUnavailableSessions,
+  fetchDayAvailability,
 } from "../lib/booking";
 import { getAttribution } from "../lib/attribution";
 import { trackAppointmentScheduled } from "../lib/adPixel";
@@ -161,6 +162,66 @@ export default function BookingPage() {
   // Tracks, per session index, whether that session is in "Custom time"
   // manual-entry mode rather than showing one of the quick-pick times.
   const [customTimeSessions, setCustomTimeSessions] = useState({});
+
+  // Live open times, per date, read from the Google Calendar through the
+  // checkAvailability function (two instructors, 30 minutes of travel time
+  // between lessons). { [date]: { status, slots: { "HH:MM": bool }, at } }.
+  // status is "loading", "ready", or "error" (then every time is shown, as
+  // before, and the check at "Book" still runs).
+  const [dayAvailability, setDayAvailability] = useState({});
+  const AVAILABILITY_MAX_AGE_MS = 2 * 60 * 1000; // re-read after 2 minutes
+
+  const loadDayAvailability = async (date, extraStarts = []) => {
+    if (!date) return;
+    const starts = Array.from(
+      new Set([...quickPickTimes.map((t) => t.startTime), ...extraStarts.filter(Boolean)])
+    );
+    setDayAvailability((prev) => ({
+      ...prev,
+      [date]: { ...(prev[date] || {}), status: "loading" },
+    }));
+    const slots = await fetchDayAvailability(date, sessionDuration, starts);
+    setDayAvailability((prev) => ({
+      ...prev,
+      [date]: slots
+        ? { status: "ready", slots, at: Date.now() }
+        : { status: "error", slots: {}, at: Date.now() },
+    }));
+  };
+
+  // Re-read a date's open times if we have none yet, they're older than
+  // 2 minutes, or a custom time on it hasn't been checked.
+  const refreshDayIfNeeded = (date, customStart) => {
+    if (!date) return;
+    const entry = dayAvailability[date];
+    if (entry?.status === "loading") return;
+    const stale = !entry || Date.now() - (entry.at || 0) > AVAILABILITY_MAX_AGE_MS;
+    const missingCustom = customStart && entry?.status === "ready" && !(customStart in entry.slots);
+    if (stale || missingCustom) loadDayAvailability(date, customStart ? [customStart] : []);
+  };
+
+  // Load open times whenever a session's date (or custom time) changes.
+  const sessionDatesKey = (formData.sessions || [])
+    .map((s, i) => `${s?.date || ""}|${customTimeSessions[i] ? s?.startTime || "" : ""}`)
+    .join(",");
+  useEffect(() => {
+    (formData.sessions || []).forEach((s, i) =>
+      refreshDayIfNeeded(s?.date, customTimeSessions[i] ? s?.startTime : "")
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionDatesKey]);
+
+  // true / false when known, undefined while loading or if the check failed.
+  const isTimeOpen = (date, startTime) => {
+    const entry = dayAvailability[date];
+    if (!entry || entry.status !== "ready" || !startTime) return undefined;
+    return entry.slots[startTime];
+  };
+  const isDateFull = (date) => {
+    const entry = dayAvailability[date];
+    if (!entry || entry.status !== "ready") return false;
+    return quickPickTimes.length > 0 && quickPickTimes.every((t) => entry.slots[t.startTime] === false);
+  };
 
   // Update general (non-session) field values
   const handleFieldChange = (e) => {
@@ -750,6 +811,14 @@ const endTime = addMinutesToTime(startTime, duration);
                   min={todayStr}
                 />
               </label>
+              {session.date && isDateFull(session.date) && (
+                <p className={styles.notAvailableNote}>
+                  Not available: every time on this date is booked. Please pick another date.
+                </p>
+              )}
+              {session.date && dayAvailability[session.date]?.status === "loading" && (
+                <p className={styles.sessionEndNote}>Checking open times…</p>
+              )}
 
               <label className={styles.fieldLabel}>
                 Time:
@@ -767,6 +836,7 @@ const endTime = addMinutesToTime(startTime, duration);
                 ) : (
                   <select
                     value={session.startTime || ""}
+                    onFocus={() => refreshDayIfNeeded(session.date)}
                     onChange={(e) => {
                       if (e.target.value === CUSTOM_TIME_VALUE) {
                         // Switch to manual entry — don't save the sentinel
@@ -779,11 +849,20 @@ const endTime = addMinutesToTime(startTime, duration);
                     required
                   >
                     <option value="" disabled>Select a time</option>
-                    {quickPickTimes.map((slot) => (
-                      <option key={slot.startTime} value={slot.startTime}>
-                        {slot.label}
-                      </option>
-                    ))}
+                    {quickPickTimes.map((slot) => {
+                      const taken = isTimeOpen(session.date, slot.startTime) === false;
+                      return (
+                        <option
+                          key={slot.startTime}
+                          value={slot.startTime}
+                          disabled={taken}
+                          className={taken ? styles.optionTaken : undefined}
+                          style={taken ? { color: "#ef4444" } : undefined}
+                        >
+                          {taken ? `${slot.label} · Not available` : slot.label}
+                        </option>
+                      );
+                    })}
                     <option value={CUSTOM_TIME_VALUE}>Custom time…</option>
                   </select>
                 )}
@@ -800,6 +879,12 @@ const endTime = addMinutesToTime(startTime, duration);
                 >
                   ← Choose from quick times instead
                 </button>
+              )}
+              {session.startTime && isTimeOpen(session.date, session.startTime) === false && (
+                <p className={styles.notAvailableNote}>
+                  Not available: our instructors are booked then (we leave 30 minutes between
+                  lessons for travel). Please pick another time.
+                </p>
               )}
               {session.startTime && session.endTime && (
                 <p className={styles.sessionEndNote}>
