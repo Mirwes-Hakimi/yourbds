@@ -55,14 +55,26 @@ export const buildSessionsText = (sessions) =>
 // The URL comes from VITE_AVAILABILITY_FUNCTION_URL, or else is derived
 // from VITE_CALENDAR_FUNCTION_URL (same project and region, so only the
 // function name differs).
+// Works with both address styles Firebase gives a function:
+//   https://us-central1-PROJECT.cloudfunctions.net/createBooking
+//   https://createbooking-HASH-uc.a.run.app   (what the live site uses)
+// Both functions share the same project, region and HASH, so only the name
+// part changes.
+export const deriveAvailabilityUrl = (calendarUrl) => {
+  const url = String(calendarUrl || "").trim().replace(/\/+$/, "");
+  if (/\/createBooking$/.test(url)) return url.replace(/\/createBooking$/, "/checkAvailability");
+  if (/^https:\/\/createbooking-[a-z0-9-]+\.a\.run\.app$/i.test(url)) {
+    return url.replace(/^https:\/\/createbooking-/i, "https://checkavailability-");
+  }
+  return "";
+};
+
 const availabilityUrl = () => {
-  const calendarUrl = import.meta.env.VITE_CALENDAR_FUNCTION_URL || "";
-  return (
+  const url =
     import.meta.env.VITE_AVAILABILITY_FUNCTION_URL ||
-    (calendarUrl.endsWith("/createBooking")
-      ? calendarUrl.replace(/\/createBooking$/, "/checkAvailability")
-      : "")
-  );
+    deriveAvailabilityUrl(import.meta.env.VITE_CALENDAR_FUNCTION_URL);
+  if (!url) console.error("Availability check URL is not set, showing all times.");
+  return url;
 };
 
 // For the booking form's time list: asks which of `starts` ("HH:MM") on
@@ -95,10 +107,7 @@ export const fetchDayAvailability = async (date, duration, starts) => {
 
 export const findUnavailableSessions = async (sessions) => {
   const functionUrl = availabilityUrl();
-  if (!functionUrl) {
-    console.error("Availability check URL is not set, skipping the check.");
-    return null;
-  }
+  if (!functionUrl) return null;
 
   try {
     const response = await withTimeout(

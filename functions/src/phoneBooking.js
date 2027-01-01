@@ -105,12 +105,14 @@ export function localToRfc3339(local, zone = TIME_ZONE) {
 // Counts calendar events that overlap [startMs, endMs). Skips cancelled
 // events, all-day events and events marked "free" (transparent), since
 // those don't take an instructor.
-// Counts lessons that overlap [startMs, endMs). The same lesson saved twice
-// (same title, ignoring case and spacing, with the same start and end) counts
-// once, so a duplicate website booking doesn't block a free instructor.
-export function countOverlapping(events, startMs, endMs) {
+// The lessons on the calendar as [startMs, endMs] pairs. Skips cancelled,
+// all-day and "free" (transparent) events, since those don't take an
+// instructor. The same lesson saved twice (same title, ignoring case and
+// spacing, with the same start and end) counts once, so a duplicate website
+// booking doesn't block a free instructor.
+export function lessonIntervals(events) {
   const seen = new Set();
-  let count = 0;
+  const out = [];
   for (const ev of events || []) {
     if (!ev || ev.status === "cancelled") continue;
     if (ev.transparency === "transparent") continue;
@@ -120,24 +122,109 @@ export function countOverlapping(events, startMs, endMs) {
     const evStart = Date.parse(s);
     const evEnd = Date.parse(e);
     if (Number.isNaN(evStart) || Number.isNaN(evEnd)) continue;
-    if (!(evStart < endMs && evEnd > startMs)) continue;
     const title = String(ev.summary || "").toLowerCase().replace(/\s+/g, " ").trim();
     const key = `${title}|${evStart}|${evEnd}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    count += 1;
+    out.push([evStart, evEnd]);
   }
-  return count;
+  return out;
 }
 
-// Counts lessons that would take an instructor during [startLocal, endLocal),
-// travel time included. `listEventsInWindow(timeMinRfc3339, timeMaxRfc3339)`
-// reads the calendar.
+// Student name from a lesson title like "Session 2: Jasmine Shewl & Best
+// Driving School" -> "jasmine shewl". Empty if the title has no name.
+export function studentKey(summary) {
+  return String(summary || "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/^session\s*\d+\s*:\s*/, "")
+    .replace(/\s*&\s*best driving school.*$/, "")
+    .trim();
+}
+
+// One student's lessons booked back to back (the next starts less than the
+// travel time after the last ends, e.g. Session 1 1-3 PM and Session 2 3-5 PM)
+// are one instructor's stretch with no driving in between, so they're joined
+// into one block. Returns [startMs, endMs] pairs.
+function joinSameStudentBackToBack(events, bufferMs) {
+  const byStudent = new Map();
+  const seen = new Set();
+  const out = [];
+  for (const ev of events || []) {
+    if (!ev || ev.status === "cancelled" || ev.transparency === "transparent") continue;
+    const s = Date.parse(ev.start?.dateTime || "");
+    const e = Date.parse(ev.end?.dateTime || "");
+    if (Number.isNaN(s) || Number.isNaN(e)) continue;
+    const name = studentKey(ev.summary);
+    const key = `${name}|${s}|${e}`;
+    if (seen.has(key)) continue; // same lesson saved twice
+    seen.add(key);
+    if (!name) { out.push([s, e]); continue; }
+    if (!byStudent.has(name)) byStudent.set(name, []);
+    byStudent.get(name).push([s, e]);
+  }
+  for (const list of byStudent.values()) {
+    list.sort((a, b) => a[0] - b[0]);
+    let cur = null;
+    for (const iv of list) {
+      if (cur && iv[0] <= cur[1] + bufferMs - 1 && iv[0] >= cur[0]) {
+        cur[1] = Math.max(cur[1], iv[1]);
+      } else {
+        if (cur) out.push(cur);
+        cur = [...iv];
+      }
+    }
+    if (cur) out.push(cur);
+  }
+  return out;
+}
+
+// Counts lessons that overlap [startMs, endMs).
+export function countOverlapping(events, startMs, endMs) {
+  return lessonIntervals(events).filter(([s, e]) => s < endMs && e > startMs).length;
+}
+
+// How many instructors are busy at the busiest moment of a new lesson
+// [startMs, endMs), when each lesson keeps its instructor until `bufferMs`
+// after it ends (travel time to the next student). The new lesson needs the
+// same travel time after it, so it is checked as [startMs, endMs + bufferMs).
+//
+// This counts lessons busy at the SAME moment, not every lesson in the
+// window: a lesson that ends at 12:30 and another that starts at 1:00 can be
+// one instructor's back-to-back day, so together they only take one.
+// (With any number of instructors, a time works exactly when this is below
+// the number of instructors.)
+export function busyInstructorsAtPeak(events, startMs, endMs, bufferMs) {
+  const winStart = startMs;
+  const winEnd = endMs + bufferMs;
+  const points = [];
+  for (const [s, e] of joinSameStudentBackToBack(events, bufferMs)) {
+    const a = Math.max(s, winStart);
+    const b = Math.min(e + bufferMs, winEnd);
+    if (a < b) {
+      points.push([a, 1]);
+      points.push([b, -1]);
+    }
+  }
+  // At the same moment, count ends before starts (half-open intervals).
+  points.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  let now = 0;
+  let peak = 0;
+  for (const [, d] of points) {
+    now += d;
+    if (now > peak) peak = now;
+  }
+  return peak;
+}
+
+// Instructors busy at the busiest moment of [startLocal, endLocal), travel
+// time included. `listEventsInWindow(timeMinRfc3339, timeMaxRfc3339)` reads
+// the calendar.
 export async function countBusyInstructors(startLocal, endLocal, listEventsInWindow, buffer = TRAVEL_BUFFER_MINUTES) {
   const windowStart = addMinutesLocal(startLocal, -buffer);
   const windowEnd = addMinutesLocal(endLocal, buffer);
   const events = await listEventsInWindow(localToRfc3339(windowStart), localToRfc3339(windowEnd));
-  return countOverlapping(events, localToUtcMs(windowStart), localToUtcMs(windowEnd));
+  return busyInstructorsAtPeak(events, localToUtcMs(startLocal), localToUtcMs(endLocal), buffer * 60000);
 }
 
 // Retell sends custom function calls as { call, name, args } by default,

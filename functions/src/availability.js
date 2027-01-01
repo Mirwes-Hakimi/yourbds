@@ -18,7 +18,7 @@ import {
   addMinutesLocal,
   localToRfc3339,
   localToUtcMs,
-  countOverlapping,
+  busyInstructorsAtPeak,
   countBusyInstructors,
 } from "./phoneBooking.js";
 
@@ -57,9 +57,12 @@ export async function handleDayAvailability(body, deps) {
 
   const slots = starts.map((start) => {
     const s = `${date}T${start}`;
-    const windowStart = addMinutesLocal(s, -buffer);
-    const windowEnd = addMinutesLocal(s, duration + buffer);
-    const busy = countOverlapping(events, localToUtcMs(windowStart), localToUtcMs(windowEnd));
+    const busy = busyInstructorsAtPeak(
+      events,
+      localToUtcMs(s),
+      localToUtcMs(addMinutesLocal(s, duration)),
+      buffer * 60000
+    );
     return { start, available: busy < maxConcurrent };
   });
   return { ok: true, date, travel_minutes: buffer, slots };

@@ -18,7 +18,7 @@ The website uses the same rule: before the booking form saves, it calls the
 yes or no for each session. If a session is taken, the customer is asked to
 pick another time. If the check can't run (not deployed yet, network error),
 the form books as before. The form finds the function by swapping
-`createBooking` for `checkAvailability` in `VITE_CALENDAR_FUNCTION_URL`, or
+`createBooking` for `checkAvailability` in `VITE_CALENDAR_FUNCTION_URL` (both the cloudfunctions.net and the a.run.app address styles), or
 you can set `VITE_AVAILABILITY_FUNCTION_URL`.
 
 The booking form also uses it to show open times: when a customer picks a
