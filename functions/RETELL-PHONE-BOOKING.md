@@ -19,7 +19,14 @@ yes or no for each session. If a session is taken, the customer is asked to
 pick another time. If the check can't run (not deployed yet, network error),
 the form books as before. The form finds the function by swapping
 `createBooking` for `checkAvailability` in `VITE_CALENDAR_FUNCTION_URL`, or
-you can set `VITE_AVAILABILITY_FUNCTION_URL`. After deploying it, turn on
+you can set `VITE_AVAILABILITY_FUNCTION_URL`.
+
+The booking form also uses it to show open times: when a customer picks a
+date, it asks `checkAvailability` (day mode: `{ date, duration, starts }`)
+which quick-pick times are free, reading the live calendar, and marks the
+taken ones "Not available" in red. If every time that day is taken, it says
+so under the date. It reads again after 2 minutes, or when a custom time is
+typed. After deploying it, turn on
 public access for it in Cloud Run, the same way as the other functions.
 
 Logic: `src/phoneBooking.js`. Tests: `npm test` inside `functions/`.

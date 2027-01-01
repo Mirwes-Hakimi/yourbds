@@ -330,7 +330,8 @@ export const findAppointment = onRequest(
 // rule as phoneBooking). Read only, and it returns only yes/no per session,
 // so it needs no secret. See src/availability.js.
 // ─────────────────────────────────────────────────────────────
-const AVAILABILITY_REQUESTS_PER_10_MIN = 30;
+// The booking form asks once per date a customer picks, so allow plenty.
+const AVAILABILITY_REQUESTS_PER_10_MIN = 60;
 
 export const checkAvailability = onRequest(
   {

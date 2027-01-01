@@ -15,16 +15,62 @@ import {
   DEFAULT_MAX_CONCURRENT,
   TRAVEL_BUFFER_MINUTES,
   parseLocal,
+  addMinutesLocal,
+  localToRfc3339,
   localToUtcMs,
+  countOverlapping,
   countBusyInstructors,
 } from "./phoneBooking.js";
 
 const MAX_SESSIONS = 6;
 const MAX_SESSION_MINUTES = 8 * 60;
+const MAX_DAY_STARTS = 60;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// Day mode, for the booking form's time list:
+// body: { date: "2027-01-02", duration: 120, starts: ["08:00", "08:30", ...] }
+// Reads the calendar once for that day and answers, for each start time,
+// whether an instructor is free for `duration` minutes from then, travel
+// time included. Returns { ok: true, date, slots: [{ start, available }] }.
+export async function handleDayAvailability(body, deps) {
+  const maxConcurrent = deps.maxConcurrent || DEFAULT_MAX_CONCURRENT;
+  const buffer = deps.bufferMinutes ?? TRAVEL_BUFFER_MINUTES;
+  const date = typeof body?.date === "string" ? body.date : "";
+  const duration = Number(body?.duration);
+  const starts = Array.isArray(body?.starts) ? body.starts : null;
+  if (!DATE_RE.test(date) || !parseLocal(`${date}T00:00`)) {
+    return { ok: false, error: "Send a date like 2027-01-02." };
+  }
+  if (!Number.isInteger(duration) || duration <= 0 || duration > MAX_SESSION_MINUTES) {
+    return { ok: false, error: "Send a session length in minutes, up to 8 hours." };
+  }
+  if (!starts || starts.length === 0 || starts.length > MAX_DAY_STARTS || !starts.every((t) => typeof t === "string" && HHMM_RE.test(t))) {
+    return { ok: false, error: "Send between 1 and 60 start times like 10:30." };
+  }
+
+  // One read covers every start: from the day's start (minus travel time)
+  // to the latest possible end (plus travel time).
+  const dayStart = addMinutesLocal(`${date}T00:00`, -buffer);
+  const dayEnd = addMinutesLocal(`${date}T00:00`, 24 * 60 + duration + buffer);
+  const events = await deps.listEventsInWindow(localToRfc3339(dayStart), localToRfc3339(dayEnd));
+
+  const slots = starts.map((start) => {
+    const s = `${date}T${start}`;
+    const windowStart = addMinutesLocal(s, -buffer);
+    const windowEnd = addMinutesLocal(s, duration + buffer);
+    const busy = countOverlapping(events, localToUtcMs(windowStart), localToUtcMs(windowEnd));
+    return { start, available: busy < maxConcurrent };
+  });
+  return { ok: true, date, travel_minutes: buffer, slots };
+}
 
 // body: { sessions: [{ start: "2027-01-02T10:00", end: "2027-01-02T12:00" }, ...] }
 // Returns { ok: true, sessions: [{ start, available }] } or { ok: false, error }.
 export async function handleCheckAvailability(body, deps) {
+  if (body && typeof body === "object" && "date" in body) {
+    return handleDayAvailability(body, deps);
+  }
   const maxConcurrent = deps.maxConcurrent || DEFAULT_MAX_CONCURRENT;
   const buffer = deps.bufferMinutes ?? TRAVEL_BUFFER_MINUTES;
   const sessions = body?.sessions;
